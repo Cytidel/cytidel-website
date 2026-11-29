@@ -76,12 +76,6 @@ const svg = (name: string): string =>
           <span class="lp-eyebrow">{EYEBROW}</span>
           <h1 id="hero-h1" class="lp-h1" set:html={TITLE_HTML} />
           <p class="lp-sub">{SUB}</p>
-          <div class="wp-cta">
-            <a href="#wp-form" class="lp-btn-xl" data-analytics="CTA|White paper|Hero">
-              Download the summary
-              <span class="arrow" aria-hidden="true">→</span>
-            </a>
-          </div>
           <ul class="lp-trust">
             {trust.map((t) => (
               <li><Fragment set:html={svg(t.icon)} /><span>{t.label}</span></li>
@@ -307,7 +301,6 @@ const svg = (name: string): string =>
   .wp-copy { display: flex; flex-direction: column; gap: 28px; min-width: 0; }
   .wp-hero .lp-h1 { font-size: clamp(2.1rem, 3.7vw, 3.3rem); }
   .wp-hero .lp-h1 :global(em) { white-space: nowrap; }
-  .wp-cta { display: flex; flex-wrap: wrap; gap: 12px; }
   /* Narrow copy column: icon above its label so all three fit on one row */
   .wp-hero .lp-trust li { flex-direction: column; align-items: flex-start; gap: 10px; font-size: 0.95rem; }
   .wp-hero .lp-trust :global(svg) { width: 26px; height: 26px; }
@@ -337,7 +330,7 @@ const svg = (name: string): string =>
     background: #fff; color: var(--color-ink);
     border-radius: 20px; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(128, 252, 19, 0.18);
   }
-  /* The hero button jumps to the form, and the success state takes focus;
+  /* The success state takes focus;
      leave room for the sticky nav so neither heading lands under it */
   .wp-form { scroll-margin-top: 92px; }
   .wp-form h2 { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; font-size: clamp(1.4rem, 2vw, 1.75rem); margin: 0; color: var(--color-text); }
