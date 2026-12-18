@@ -1,0 +1,405 @@
+---
+// Illustrative product view for "How it works": the worked example. A
+// quarter's scan goes into Bulk Analyser; what comes back is the same list
+// ranked by Risk Rating with the evidence on each row, then the device check
+// in Microsoft Defender and the fix confirmation on the ServiceNow ticket for
+// the top finding. Fictional products, sample CVE IDs in an unassigned range.
+// Row 1 is the finding shown in the hero (RiskRatingCard), so keep them in step.
+//
+// Numbers agree with each other: 846 findings, 312 rated Critical by severity.
+// 5 rated High or Significant (1 of them Critical), leaving 841 more, of
+// which 311 are Critical.
+
+type Tag = { label: string; kind: 'bad' | 'warn' | 'actor' | 'kev' };
+type Row = { cve: string; product: string; score: string; band: string; rating: 'Significant' | 'High'; tags: Tag[] };
+
+const exploited: Tag = { label: 'Exploited in the wild', kind: 'bad' };
+const poc: Tag = { label: 'Public exploit code', kind: 'warn' };
+const kev: Tag = { label: 'CISA KEV', kind: 'kev' };
+
+const rows: Row[] = [
+  { cve: 'CVE-2026-910442', product: 'Brightline VPN Gateway', score: '6.5', band: 'Medium', rating: 'Significant',
+    tags: [exploited, poc, kev, { label: '2 ransomware groups', kind: 'actor' }] },
+  { cve: 'CVE-2026-910517', product: 'Halcyon Payroll Server', score: '9.8', band: 'Critical', rating: 'Significant',
+    tags: [exploited, poc, kev] },
+  { cve: 'CVE-2026-910605', product: 'Kestrel Door Controller', score: '5.4', band: 'Medium', rating: 'High',
+    tags: [exploited, { label: 'Group targeting your sector', kind: 'actor' }] },
+  { cve: 'CVE-2026-910388', product: 'Meridian File Transfer', score: '7.2', band: 'High', rating: 'High',
+    tags: [poc, { label: 'Group targeting your sector', kind: 'actor' }] },
+  { cve: 'CVE-2026-910733', product: 'Northwind Mail Relay', score: '8.8', band: 'High', rating: 'High',
+    tags: [poc] },
+];
+
+const fix = [
+  { source: 'Smart Alert', text: 'Sent to the vulnerability team' },
+  { source: 'Microsoft Defender', text: '14 devices affected' },
+  { source: 'ServiceNow', text: 'Ticket resolved' },
+];
+---
+<figure
+  class="bt lp-island"
+  role="img"
+  aria-label="Product view: a Bulk Analyser report. A scan of 846 findings, 312 of them rated Critical by severity score, comes back ranked by Cytidel Risk Rating. Five findings are rated High or Significant, each with its evidence: exploited in the wild, public exploit code, CISA KEV, or threat groups. The top one has a severity of only 6.5, Medium. The other 841 are rated Elevated or lower, including 311 rated Critical. For the top finding, a Smart Alert went to the vulnerability team, Microsoft Defender showed 14 devices affected, and when the ServiceNow ticket was resolved Cytidel checked again and confirmed the fix on all 14."
+>
+  <div class="bt-window" aria-hidden="true">
+    <div class="bt-bar">
+      <span class="bt-title">Bulk Analyser</span>
+      <span class="bt-file"><span class="bt-file-ico">CSV</span>quarterly-scan-export.csv</span>
+      <span class="bt-sort">Sorted by Risk Rating</span>
+    </div>
+
+    <div class="bt-flow">
+      <div class="bt-stat">
+        <span class="bt-label">Into Bulk Analyser</span>
+        <span class="bt-num"><b>846</b> findings</span>
+        <span class="bt-bar-track"><span class="bt-bar-fill" style="width:100%"></span></span>
+        <span class="bt-sub">312 rated Critical by severity score</span>
+      </div>
+      <span class="bt-arrow"><span>Ranked by Risk Rating</span></span>
+      <div class="bt-stat is-out">
+        <span class="bt-label">Back to your team</span>
+        <span class="bt-num"><b>5</b> rated High or Significant</span>
+        <span class="bt-bar-track"><span class="bt-bar-fill" style="width:0.6%"></span></span>
+        <span class="bt-sub">Each with the evidence behind it</span>
+      </div>
+    </div>
+
+    <div class="bt-table">
+      <div class="bt-row bt-head">
+        <span>#</span><span>Finding</span><span>Severity</span><span>Risk Rating</span><span>Evidence</span>
+      </div>
+      {rows.map((r, i) => (
+        <div class="bt-row">
+          <span class="bt-rank">{i + 1}</span>
+          <span class="bt-find"><b>{r.product}</b><small>{r.cve}</small></span>
+          <span class="bt-sev"><em>Severity</em><b>{r.score}</b> {r.band}</span>
+          <span class="bt-risk"><i class:list={['bt-pill', `is-${r.rating.toLowerCase()}`]}>{r.rating}</i></span>
+          <span class="bt-tags">
+            {r.tags.map((t) => <i class:list={['bt-tag', `is-${t.kind}`]}>{t.label}</i>)}
+          </span>
+        </div>
+      ))}
+      <div class="bt-more">
+        <span class="bt-more-n">+ 841</span>
+        <span>more findings rated Elevated or lower, including <b>311 rated Critical</b> by severity score</span>
+      </div>
+    </div>
+
+    <div class="bt-fix">
+      <span class="bt-label">Top finding · Brightline VPN Gateway</span>
+      <ol class="bt-steps">
+        {fix.map((f) => (
+          <li><span class="bt-src">{f.source}</span><span>{f.text}</span></li>
+        ))}
+        <li class="is-done"><span class="bt-ok">✓ Fix confirmed</span><span>Checked again: all 14 devices fixed</span></li>
+      </ol>
+    </div>
+  </div>
+</figure>
+
+<style>
+  .bt {
+    position: relative;
+    margin: 0;
+    font-family: var(--font-sans);
+    max-width: 100%;
+  }
+  .bt-window {
+    background: #fff;
+    border: 1px solid var(--color-border);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 30px 80px -20px rgba(12, 26, 34, 0.18), 0 12px 30px -10px rgba(12, 26, 34, 0.08);
+  }
+
+  .bt-label {
+    display: block;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-text-tertiary);
+  }
+
+  /* Title bar */
+  .bt-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px clamp(16px, 2.4vw, 24px);
+    border-bottom: 1px solid var(--color-border);
+  }
+  .bt-title { font-weight: 700; font-size: 0.95rem; color: var(--color-text); margin-right: auto; }
+  .bt-file, .bt-sort {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.74rem;
+    color: var(--color-text-secondary);
+    border: 1px solid var(--color-border-strong);
+    border-radius: 7px;
+    padding: 5px 10px;
+    white-space: nowrap;
+  }
+  .bt-sort { border-style: dashed; color: var(--color-text-tertiary); }
+  .bt-file-ico {
+    font-size: 0.56rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    padding: 1px 4px;
+    border-radius: 3px;
+    background: var(--color-accent-tile);
+    color: var(--color-accent-deep);
+  }
+
+  /* In -> out */
+  .bt-flow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(12px, 2vw, 24px);
+    padding: clamp(18px, 2.4vw, 24px) clamp(16px, 2.4vw, 24px);
+    border-bottom: 1px solid var(--color-border);
+  }
+  .bt-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 14px 18px;
+    border-radius: 10px;
+    background: var(--color-bg-elev);
+    min-width: 0;
+  }
+  .bt-stat.is-out { background: #fdf1ef; box-shadow: inset 0 0 0 1px rgba(184, 67, 47, 0.22); }
+  .bt-stat.is-out .bt-label { color: #a63a28; }
+  .bt-num { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; font-size: 0.95rem; font-weight: 600; color: var(--color-text); line-height: 1.15; }
+  .bt-num b {
+    font-family: var(--font-display);
+    font-size: clamp(1.7rem, 2.8vw, 2.2rem);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: var(--color-text);
+    font-variant-numeric: tabular-nums;
+  }
+  .bt-stat.is-out .bt-num b { color: #a63a28; }
+  .bt-sub { font-size: 0.78rem; color: var(--color-text-secondary); }
+  /* Same scale in both boxes: 846 fills the bar, 5 is a sliver of it */
+  .bt-bar-track { display: block; height: 8px; margin: 4px 0 2px; border-radius: 3px; background: var(--color-surface-2); overflow: hidden; }
+  .bt-bar-fill { display: block; height: 100%; min-width: 4px; border-radius: 3px; background: var(--color-text-tertiary); }
+  .bt-stat.is-out .bt-bar-track { background: rgba(184, 67, 47, 0.14); }
+  .bt-stat.is-out .bt-bar-fill { background: #b8432f; }
+  .bt-arrow {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: var(--color-text-tertiary);
+    white-space: nowrap;
+  }
+  .bt-arrow::after {
+    content: "";
+    width: clamp(64px, 9vw, 120px);
+    height: 2px;
+    background: var(--color-text-tertiary);
+  }
+  .bt-arrow::before {
+    content: "";
+    position: absolute;
+    right: -1px;
+    bottom: -3px;
+    width: 8px;
+    height: 8px;
+    border-top: 2px solid var(--color-text-tertiary);
+    border-right: 2px solid var(--color-text-tertiary);
+    transform: rotate(45deg);
+  }
+
+  /* Ranked list */
+  .bt-row {
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1.35fr) minmax(0, 0.75fr) minmax(0, 0.8fr) minmax(0, 2.3fr);
+    align-items: center;
+    gap: 12px;
+    padding: 12px clamp(16px, 2.4vw, 24px);
+    border-bottom: 1px solid var(--color-border);
+    font-size: 0.8rem;
+    color: var(--color-text-secondary);
+  }
+  .bt-head {
+    padding-top: 9px;
+    padding-bottom: 9px;
+    background: var(--color-bg);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-text-tertiary);
+  }
+  .bt-rank { font-weight: 700; color: var(--color-text-tertiary); font-variant-numeric: tabular-nums; }
+  .bt-find { display: flex; flex-direction: column; min-width: 0; }
+  .bt-find b { font-weight: 600; color: var(--color-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bt-find small { font-size: 0.7rem; color: var(--color-text-tertiary); font-variant-numeric: tabular-nums; }
+  .bt-sev { white-space: nowrap; }
+  .bt-sev b { font-weight: 700; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
+  .bt-sev em { display: none; }
+
+  .bt-pill {
+    display: inline-block;
+    font-style: normal;
+    font-weight: 700;
+    font-size: 0.7rem;
+    padding: 3px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .bt-pill.is-significant { background: #b8432f; color: #fff; }
+  .bt-pill.is-high { background: #fbe6e3; color: #a63a28; }
+
+  .bt-tags { display: flex; flex-wrap: wrap; gap: 5px; min-width: 0; }
+  .bt-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-style: normal;
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--color-bg-elev);
+    color: var(--color-text);
+    white-space: nowrap;
+  }
+  .bt-tag.is-bad::before, .bt-tag.is-warn::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #b8432f;
+  }
+  .bt-tag.is-warn::before { background: #8a5a12; }
+  .bt-tag.is-kev { color: var(--color-text-secondary); box-shadow: inset 0 0 0 1px var(--color-border-strong); background: #fff; }
+  .bt-tag.is-actor { background: var(--color-dark-bg); color: var(--color-accent); }
+
+  .bt-more {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 12px clamp(16px, 2.4vw, 24px);
+    background: var(--color-bg);
+    font-size: 0.78rem;
+    color: var(--color-text-tertiary);
+  }
+  .bt-more-n { font-weight: 700; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .bt-more b { font-weight: 600; color: var(--color-text-secondary); }
+
+  /* Device check and fix confirmation */
+  .bt-fix {
+    padding: clamp(16px, 2.2vw, 22px) clamp(16px, 2.4vw, 24px);
+    background: var(--color-bg-elev);
+    border-top: 1px solid var(--color-border);
+  }
+  .bt-steps {
+    list-style: none;
+    margin: 10px 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .bt-steps li {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px 12px;
+    background: #fff;
+    border: 1px solid var(--color-border);
+    border-radius: 9px;
+    font-size: 0.78rem;
+    color: var(--color-text);
+    min-width: 0;
+  }
+  .bt-steps li + li::before {
+    content: "→";
+    position: absolute;
+    left: -10px;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 0.75rem;
+    color: var(--color-text-tertiary);
+  }
+  .bt-src {
+    align-self: flex-start;
+    font-size: 0.66rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 5px;
+    border: 1px solid var(--color-border-strong);
+    color: var(--color-text);
+    white-space: nowrap;
+  }
+  .bt-steps li.is-done { border-color: rgba(53, 122, 18, 0.35); background: var(--color-accent-tile); }
+  .bt-ok { font-size: 0.72rem; font-weight: 700; color: var(--color-accent-deep); }
+
+  /* Tablet: tags drop under the finding */
+  @media (max-width: 1060px) {
+    .bt-row:not(.bt-head) {
+      grid-template-columns: 22px minmax(0, 1.4fr) minmax(0, 0.8fr) minmax(0, 0.9fr);
+      grid-template-areas:
+        "rank find sev risk"
+        ".    tags tags tags";
+      row-gap: 8px;
+    }
+    .bt-head { grid-template-columns: 22px minmax(0, 1.4fr) minmax(0, 0.8fr) minmax(0, 0.9fr); }
+    .bt-head span:last-child { display: none; }
+    .bt-rank { grid-area: rank; }
+    .bt-find { grid-area: find; }
+    .bt-sev { grid-area: sev; }
+    .bt-risk { grid-area: risk; }
+    .bt-tags { grid-area: tags; }
+  }
+
+  @media (max-width: 760px) {
+    .bt-sort { display: none; }
+    .bt-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .bt-steps li:nth-child(3)::before { display: none; }
+  }
+
+  /* Phone */
+  @media (max-width: 560px) {
+    .bt-bar { flex-wrap: wrap; }
+    .bt-file { order: 2; }
+    .bt-flow { grid-template-columns: 1fr; gap: 0; }
+    .bt-arrow { flex-direction: row; justify-content: center; padding: 8px 0; gap: 8px; }
+    .bt-arrow::after { display: none; }
+    .bt-arrow::before {
+      position: static;
+      order: 2;
+      width: 7px;
+      height: 7px;
+      transform: rotate(135deg);
+      margin-top: -4px;
+    }
+    .bt-head { display: none; }
+    .bt-row:not(.bt-head) {
+      grid-template-columns: 18px minmax(0, 1fr) auto;
+      grid-template-areas:
+        "rank find risk"
+        ".    sev  sev"
+        ".    tags tags";
+      row-gap: 6px;
+      align-items: start;
+    }
+    .bt-risk { padding-top: 1px; }
+    .bt-sev { font-size: 0.74rem; }
+    .bt-sev em { display: inline; font-style: normal; color: var(--color-text-tertiary); margin-right: 6px; }
+    .bt-steps { grid-template-columns: 1fr; gap: 8px; }
+    .bt-steps li { display: grid; grid-template-columns: 128px minmax(0, 1fr); align-items: center; gap: 10px; }
+    .bt-src, .bt-ok { justify-self: start; white-space: nowrap; }
+    .bt-steps li::before { display: none; }
+    .bt-steps li + li::before { display: none; }
+  }
+</style>

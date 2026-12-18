@@ -1,0 +1,183 @@
+---
+// Illustrative product view for the Emerging Risks hero: one vulnerability
+// with its severity score beside Cytidel's Risk Rating, and the evidence
+// behind the rating. Fictional product, sample CVE ID in an unassigned range.
+// The same finding is row 1 of BacklogTriage further down the page, so the
+// numbers agree. Risk Rating levels are the product's own five
+// (Low, Moderate, Elevated, High, Significant).
+
+const evidence = [
+  { label: 'Exploited in the wild', detail: 'Reported 3 days ago', kind: 'bad' },
+  { label: 'Public exploit code', detail: 'Published 11 Dec', kind: 'warn' },
+  { label: 'Used by known threat actors', detail: '2 ransomware groups', kind: 'actor' },
+  { label: 'Listed on CISA KEV', detail: 'Added 15 Dec', kind: 'kev' },
+];
+---
+<figure
+  class="rr lp-island"
+  role="img"
+  aria-label="Product view: a vulnerability in Brightline VPN Gateway, a product the team runs. Its severity score is 6.5, Medium, but Cytidel rates it Significant, the highest of five Risk Rating levels, because it is exploited in the wild, has public exploit code, is used by two ransomware groups and is listed on CISA KEV."
+>
+  <div class="rr-window" aria-hidden="true">
+    <div class="rr-bar">
+      <span class="rr-title">Vulnerability</span>
+      <span class="rr-run">✓ Product you run</span>
+    </div>
+
+    <div class="rr-body">
+      <div class="rr-head">
+        <span class="rr-cve">CVE-2026-910442</span>
+        <b class="rr-product">Brightline VPN Gateway</b>
+        <span class="rr-desc">Authentication bypass in the web portal</span>
+      </div>
+
+      <div class="rr-scores">
+        <div class="rr-score rr-sev">
+          <span class="rr-label">Severity score</span>
+          <span class="rr-value"><b>6.5</b> Medium</span>
+          <span class="rr-meter" style="--n:4"><i class="on"></i><i class="on"></i><i></i><i></i></span>
+          <span class="rr-scale"><span>Low</span><span>Critical</span></span>
+        </div>
+        <div class="rr-score rr-risk">
+          <span class="rr-label">Cytidel Risk Rating</span>
+          <span class="rr-value"><b>Significant</b></span>
+          <span class="rr-meter" style="--n:5"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span>
+          <span class="rr-scale"><span>Low</span><span>Significant</span></span>
+        </div>
+      </div>
+
+      <div class="rr-evidence">
+        <span class="rr-label">Why it is rated Significant</span>
+        <ul>
+          {evidence.map((e) => (
+            <li>
+              <span class:list={['rr-mark', `is-${e.kind}`]}></span>
+              <b>{e.label}</b>
+              <span class="rr-detail">{e.detail}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </div>
+</figure>
+
+<style>
+  .rr {
+    position: relative;
+    margin: 0;
+    font-family: var(--font-sans);
+    max-width: 100%;
+  }
+  .rr-window {
+    background: #fff;
+    border: 1px solid var(--color-border);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 30px 80px -20px rgba(12, 26, 34, 0.18), 0 12px 30px -10px rgba(12, 26, 34, 0.08);
+  }
+
+  .rr-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--color-border);
+  }
+  .rr-title { font-weight: 700; font-size: 0.95rem; color: var(--color-text); margin-right: auto; }
+  .rr-run {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--color-accent-deep);
+    background: var(--color-accent-tile);
+    border-radius: 999px;
+    padding: 4px 10px;
+    white-space: nowrap;
+  }
+
+  .rr-body { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 18px; }
+
+  .rr-head { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .rr-cve { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.04em; color: var(--color-text-tertiary); font-variant-numeric: tabular-nums; }
+  .rr-product { font-family: var(--font-display); font-size: clamp(1.1rem, 1.6vw, 1.25rem); font-weight: 600; letter-spacing: -0.012em; color: var(--color-text); }
+  .rr-desc { font-size: 0.82rem; color: var(--color-text-secondary); }
+
+  /* Severity beside Risk Rating: the disagreement is the point */
+  .rr-scores { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+  .rr-score {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    min-width: 0;
+  }
+  .rr-sev { background: var(--color-bg-elev); }
+  .rr-risk { background: #fdf1ef; box-shadow: inset 0 0 0 1px rgba(184, 67, 47, 0.22); }
+
+  .rr-label {
+    display: block;
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-text-tertiary);
+  }
+  .rr-risk .rr-label { color: #a63a28; }
+
+  .rr-value {
+    margin-top: auto;
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--color-text-secondary);
+    line-height: 1.1;
+  }
+  .rr-value b {
+    font-family: var(--font-display);
+    font-size: clamp(1.35rem, 2.1vw, 1.6rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--color-text-secondary);
+  }
+  .rr-risk .rr-value b { color: #a63a28; }
+
+  .rr-meter { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 3px; }
+  .rr-meter i { height: 6px; border-radius: 2px; background: var(--color-surface-2); }
+  .rr-sev .rr-meter i.on { background: var(--color-text-tertiary); }
+  .rr-risk .rr-meter i { background: rgba(184, 67, 47, 0.14); }
+  .rr-risk .rr-meter i.on { background: #b8432f; }
+  .rr-scale { display: flex; justify-content: space-between; font-size: 0.66rem; color: var(--color-text-tertiary); }
+
+  /* Evidence */
+  .rr-evidence ul { list-style: none; margin: 8px 0 0; padding: 0; }
+  .rr-evidence li {
+    display: grid;
+    grid-template-columns: 10px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 0;
+    border-top: 1px solid var(--color-border);
+    font-size: 0.82rem;
+  }
+  .rr-evidence li b { font-weight: 600; color: var(--color-text); }
+  .rr-detail { font-size: 0.76rem; color: var(--color-text-secondary); text-align: right; white-space: nowrap; }
+  .rr-mark { width: 8px; height: 8px; border-radius: 50%; }
+  .rr-mark.is-bad { background: #b8432f; }
+  .rr-mark.is-warn { background: #8a5a12; }
+  .rr-mark.is-actor { background: var(--color-dark-bg); box-shadow: 0 0 0 2px var(--color-accent); width: 6px; height: 6px; margin-left: 1px; }
+  .rr-mark.is-kev { background: var(--color-text-tertiary); }
+
+  @media (max-width: 480px) {
+    .rr-bar { padding: 12px 14px; }
+    .rr-body { padding: 14px 14px 16px; gap: 16px; }
+    .rr-scores { gap: 8px; }
+    .rr-score { padding: 12px; }
+    .rr-value { font-size: 0.82rem; }
+    .rr-value b { font-size: 1.15rem; }
+    .rr-evidence li { grid-template-columns: 10px minmax(0, 1fr); row-gap: 2px; }
+    .rr-detail { grid-column: 2; text-align: left; }
+  }
+</style>

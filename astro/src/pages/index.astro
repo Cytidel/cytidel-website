@@ -1,24 +1,85 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { Picture } from 'astro:assets';
-import productHero from '../assets/products/product-hero.png';
-import { faqs } from '../data/faqs.ts';
+import HeroSignals from '../components/home/HeroSignals.astro';
+import { homeFaqs } from '../data/faqs.ts';
+
+// Homepage, Dec 2026 interim refresh. Copy is marketing's homepage draft,
+// verbatim; the FAQ answers about AI agents come from product.
 
 // FAQPage JSON-LD — same Q&A as the visible accordion, structured for
 // Google's FAQ rich-result snippet on the homepage SERP.
 const faqSchema = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
-  mainEntity: faqs.map((f) => ({
+  mainEntity: homeFaqs.map((f) => ({
     '@type': 'Question',
     name: f.question,
     acceptedAnswer: { '@type': 'Answer', text: f.answer },
   })),
 };
+
+// "See it on your own CVE backlog" is a stand-in destination until
+// marketing decides where it goes.
+const BACKLOG_URL = '/emerging-risks#how-it-works';
+
+const products = [
+  {
+    name: 'Emerging Risks',
+    tagline: 'See the signal. Set the priority.',
+    body: 'Bring exploitation evidence, emerging threats and adversary targeting into your vulnerability decisions. Give your team a stronger reason to act than severity alone.',
+    cta: 'See Emerging Risks',
+    href: '/emerging-risks',
+    icon: 'signal',
+  },
+  {
+    name: 'Advanced Emerging Risks',
+    tagline: 'Get ahead of the next change.',
+    body: 'Advanced Emerging Risks delivers agentic-driven outcomes, helping your team assess emerging signals and move from investigation to informed action. Your team stays in control of what happens next.',
+    cta: 'See the direction',
+    href: '/advanced-emerging-risks',
+    icon: 'branch',
+  },
+  {
+    name: 'Supply Chain Risks',
+    tagline: 'Their breach. Your business question.',
+    body: 'Follow reported breaches affecting the suppliers you name. Bring the source and attacker context into the conversation about what it means for your service.',
+    cta: 'See supplier monitoring',
+    href: '/supply-chain-risks',
+    icon: 'chain',
+  },
+];
+
+const pillars = [
+  {
+    name: 'Anticipate',
+    tagline: 'See what needs attention sooner.',
+    body: 'Spotlight and Threat Actor Intelligence surface emerging exploitation signals and adversary context, giving your team a head start on investigation.',
+  },
+  {
+    name: 'Prioritise',
+    tagline: 'Give every priority a reason.',
+    body: 'Risk Ratings and Bulk Analyser add current exploitation evidence to your vulnerability backlog, helping your team focus remediation effort.',
+  },
+  {
+    name: 'Monitor',
+    tagline: 'Keep watch beyond your own estate.',
+    body: 'Supplier Breach Monitoring follows security reporting and ransomware leak-site claims for the suppliers you name, with sources for your team to assess.',
+  },
+  {
+    name: 'Evidence',
+    tagline: 'Show why this matters now.',
+    body: 'Bring supporting intelligence into security, audit and board conversations. Give your team the evidence to explain why a priority matters and support its CRA, DORA and NIS2 assessments and reporting.',
+  },
+  {
+    name: 'Embed',
+    tagline: 'Put intelligence into your own offering.',
+    body: 'Intelligence for Partners brings Cytidel intelligence into partner products through the OEM model.',
+  },
+];
 ---
 <Layout
-  title="Cytidel — The early warning layer for overwhelmed security teams"
-  description="Stay ahead of emerging vulnerabilities, threat actors and supply chain risk. Cytidel surfaces what's dangerous, not just what's vulnerable."
+  title="Cytidel — The Exposure Intelligence Operating System"
+  description="Exposure intelligence for the machine-speed era — vulnerability, threat-actor and supplier signals, connected in one operating layer your team can act on."
 >
   <Fragment slot="head">
     <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
@@ -29,15 +90,20 @@ const faqSchema = {
     <section class="hero" aria-labelledby="hero-h1">
       <div class="container">
         <div class="hero-inner">
-          <span class="hero-eyebrow">The early warning layer for overwhelmed security teams</span>
+          <span class="hero-eyebrow">Exposure Intelligence Operating System</span>
           <h1 id="hero-h1">
-            <span class="line-1">Your scanner tells you what's <span class="hi-soft">vulnerable.</span></span>
-            <span class="line-2">Cytidel tells you what's <span class="hi-deep">dangerous.</span></span>
+            <span class="line-1">Attackers got AI.</span>
+            <span class="line-2">Defenders get <span class="hi">the outcome.</span></span>
           </h1>
-          <p class="hero-sub">Stay ahead of emerging vulnerabilities, threat actors and supply chain risk.</p>
+          <p class="hero-sub">Exposure intelligence for the machine-speed era — vulnerability, threat-actor and supplier signals, connected in one operating layer your team can act on.</p>
+          <p class="hero-support">See what deserves attention. Know why it matters. Give your team the evidence to act.</p>
           <div class="hero-cta">
-            <a href="/book-a-demo" class="btn btn-primary" data-analytics="CTA|Book a Demo|Hero">
-              Book a Demo
+            <a href="/book-a-demo" class="btn btn-primary" data-analytics="CTA|Request a demo|Hero">
+              Request a demo
+              <span class="arrow" aria-hidden="true">→</span>
+            </a>
+            <a href={BACKLOG_URL} class="btn btn-outline" data-analytics="CTA|See it on your own CVE backlog|Hero">
+              See it on your own CVE backlog
               <span class="arrow" aria-hidden="true">→</span>
             </a>
           </div>
@@ -87,234 +153,198 @@ const faqSchema = {
       </div>
     </section>
 
-    <section class="hero-product" aria-label="Product preview">
+    <section class="hero-product" aria-label="From signal to outcome">
       <div class="container">
-        <div class="product-frame">
-          <Picture
-            src={productHero}
-            alt="Cytidel dashboard surfacing emerging vulnerability signals — real CVEs tagged with risk rating, vendor, exploit evidence, and social volume."
-            widths={[600, 1200, 1800, 2400]}
-            sizes="(max-width: 1232px) 100vw, 1200px"
-            formats={['avif', 'webp']}
-            loading="eager"
-            fetchpriority="high"
-          />
-        </div>
+        <HeroSignals />
       </div>
     </section>
   </div>
 
-  <section class="proof-strip" aria-label="At a glance">
+  <!-- Proof strip -->
+  <section class="proof-strip" aria-label="Results at a glance">
     <div class="container">
-      <div class="proof-strip-grid">
-        <div class="proof-item">
-          <div class="num"><strong>79 days faster</strong> than CISA KEV on average</div>
-          <p>Median 6 days, up to 19 months in the longest cases.</p>
-        </div>
-        <div class="proof-item">
-          <div class="num"><strong>Thousands of sources</strong> monitored continuously</div>
-          <p>Exploit code, threat actors, advisories, news, social.</p>
-        </div>
-        <div class="proof-item">
-          <div class="num"><strong>ISO 27001:2022</strong> certified</div>
-          <p>Built by ISO 27001 auditors.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="monday-morning" aria-labelledby="morning-h2">
-    <div class="container">
-      <h2 id="morning-h2">A typical morning</h2>
-      <div class="morning-grid">
-        <div class="morning-stats">
-          <div class="stat-card">
-            <span class="big">300–400</span>
-            <p>vulnerabilities cross your team's desk every day.</p>
-          </div>
-          <div class="stat-card">
-            <span class="big">Hundreds</span>
-            <p>of suppliers and software components to monitor — continuously, not annually.</p>
-          </div>
-          <blockquote class="morning-pull">"The workload doubles every two years. The threat landscape is accelerating. Your team hasn't."</blockquote>
-        </div>
-        <div class="morning-help">
-          <h3>How Cytidel helps</h3>
-          <p>Cytidel processes all of them — and shows you the two or three that actually matter, with the evidence, the threat actor context, and the exploitation signals behind every call.</p>
-        </div>
-      </div>
-      <div class="deeper-link">
-        <a href="/why-cytidel">→ Read the full picture on Why Cytidel</a>
-      </div>
+      <ul class="proof-list">
+        <li class="proof-item">
+          <p class="proof-stat"><strong>79 days</strong> <span>earlier.</span></p>
+          <p class="proof-text">Intelligence ahead of CISA KEV inclusion, on average. Median: 6 days. Longest observed lead: 19 months. KEV covers half the picture.</p>
+        </li>
+        <li class="proof-item">
+          <p class="proof-stat"><strong>95%</strong> <span>efficiency improvement</span></p>
+          <figure class="proof-mini-quote">
+            <blockquote><p>“Cytidel has enhanced the efficiency of our security operations by 95%.”</p></blockquote>
+            <figcaption>— Threat Intelligence Manager, An Post.</figcaption>
+          </figure>
+          <p class="proof-note">Customer-reported result.</p>
+        </li>
+        <li class="proof-item">
+          <p class="proof-stat"><strong>~2,000</strong> <span>threat actors</span></p>
+          <p class="proof-text">Mapped in Villain Vault to the vulnerabilities and products they target.</p>
+        </li>
+      </ul>
     </div>
   </section>
 
   <div class="divider"></div>
 
-  <section class="what" aria-labelledby="what-h2">
+  <!-- Why now -->
+  <section class="why-now" aria-labelledby="why-now-h2">
     <div class="container">
-      <h2 id="what-h2">What Cytidel does</h2>
-      <p>Cytidel is a risk intelligence platform. We monitor thousands of sources continuously, 24/7, across the three things that matter to your security posture:</p>
+      <p class="eyebrow eyebrow-pair">
+        <span>Why now</span>
+        <span class="eyebrow-rule" aria-hidden="true"></span>
+        <span class="eyebrow-second">The machine-speed era</span>
+      </p>
+      <h2 id="why-now-h2" class="display-h2 why-now-h2">
+        <span class="h-line h-setup">Threats move at machine speed.</span>
+        <span class="h-line">Your response cannot depend on manual handoffs.</span>
+      </h2>
+      <p class="lead why-now-lead">A new exploit. A supplier breach. A change in attacker targeting. Your exposure changes while teams are still piecing together the last alert. Cytidel connects the signals so your team can move from “does this affect us?” to a priority they can act on.</p>
 
-      <div class="domain-cards">
-        <article class="domain-card">
-          <div class="icon" aria-hidden="true">
-            <svg viewBox="0 0 36 36" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
-              <rect x="5" y="8" width="26" height="4" rx="1"/>
-              <rect x="5" y="16" width="26" height="4" rx="1" stroke="#80FC13"/>
-              <rect x="5" y="24" width="17" height="4" rx="1"/>
-            </svg>
-          </div>
-          <h4>Vulnerabilities</h4>
-          <p>Every new vulnerability tagged with exploitation evidence, threat actor activity, and exploit availability — in real time.</p>
+      <div class="point-grid">
+        <article class="point">
+          <span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 7-7"/><path d="M14 8h6v6"/></svg></span>
+          <h3>Get ahead of your next escalation.</h3>
+          <p>Bring emerging threats and attacker activity into focus before they become another urgent investigation.</p>
         </article>
-
-        <article class="domain-card">
-          <div class="icon" aria-hidden="true">
-            <svg viewBox="0 0 36 36" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
-              <line x1="9" y1="10" x2="27" y2="13"/>
-              <line x1="9" y1="10" x2="18" y2="27"/>
-              <line x1="27" y1="13" x2="18" y2="27"/>
-              <circle cx="9" cy="10" r="3" fill="var(--color-bg-elev)"/>
-              <circle cx="27" cy="13" r="3" fill="#80FC13" stroke="#80FC13"/>
-              <circle cx="18" cy="27" r="3" fill="var(--color-bg-elev)"/>
-            </svg>
-          </div>
-          <h4>Threat actors</h4>
-          <p>Every known adversary mapped to the vulnerabilities in their arsenal, with TTP and campaign context.</p>
+        <article class="point">
+          <span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg></span>
+          <h3>Put effort where it matters.</h3>
+          <p>Use exploitation evidence and adversary context to decide which findings deserve your team’s time.</p>
         </article>
-
-        <article class="domain-card">
-          <div class="icon" aria-hidden="true">
-            <svg viewBox="0 0 36 36" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
-              <rect x="3" y="13" width="8" height="10" rx="1.5"/>
-              <rect x="14" y="13" width="8" height="10" rx="1.5" stroke="#80FC13"/>
-              <rect x="25" y="13" width="8" height="10" rx="1.5"/>
-              <line x1="11" y1="18" x2="14" y2="18"/>
-              <line x1="22" y1="18" x2="25" y2="18"/>
-            </svg>
-          </div>
-          <h4>Suppliers and software</h4>
-          <p>24/7 monitoring of the vendors and software your team depends on — including breaches, advisories, and threat actor activity.</p>
+        <article class="point">
+          <span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 14h6"/><path d="M13 12l2 2-2 2"/></svg></span>
+          <h3>Give the next team a head start.</h3>
+          <p>Pass on the evidence behind the priority, so the next conversation starts with context.</p>
         </article>
       </div>
-
-      <p>Because we're watching all three continuously, we see the signal before anyone else does.</p>
     </div>
   </section>
 
-  <section class="spotlight-section" aria-labelledby="spotlight-h3">
+  <!-- Meet Cytidel: the three products -->
+  <section class="meet" aria-labelledby="meet-h2">
     <div class="container">
-      <div class="spotlight-card">
-        <span class="eyebrow">Intelligence feature</span>
-        <h3 id="spotlight-h3" class="spotlight-headline">Cytidel Spotlight: Emerging Threats</h3>
-        <p class="spotlight-supporting">Spotlight surfaces the vulnerabilities most likely to be exploited, before they have a chance to land. Around 1% of vulnerabilities make the list, based on early exploitation signals: proof-of-concept code, exploit availability, threat actor association, or chatter in places most teams don't watch. Around 70% of those have gone on to be exploited or weaponised in the wild.</p>
-        <p class="spotlight-supporting">When we look at the data, we're <span class="lead-num">79 days faster than CISA KEV on average</span>, giving customers the early warning to act. Median 6 days, up to 19 months in the longest cases.</p>
+      <div class="split-head">
+        <div>
+          <p class="eyebrow">Meet Cytidel</p>
+          <h2 id="meet-h2" class="display-h2"><span class="h-line">One operating layer.</span> <span class="h-line">A more connected view of exposure.</span></h2>
+        </div>
+        <p class="lead">Connect what is vulnerable, what attackers target and what is happening to your suppliers. Cytidel brings these signals together so your team spends less time assembling the picture and more time acting on it.</p>
+      </div>
 
-        <figure class="spotlight-chart" role="figure" aria-label="Cytidel Spotlight surfaces signals at Day 0. CISA KEV catches up with a median delay of 6 days, a mean of 79 days, and in the longest cases 19 months — roughly 578 days.">
-          <svg viewBox="0 0 760 290" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-            <line x1="180" y1="48" x2="180" y2="210" stroke="#25252b" stroke-width="1" stroke-dasharray="3 5"/>
-            <text x="180" y="32" fill="#a1a1aa" font-family="'Mona Sans', ui-monospace, SF Mono, Menlo, monospace" font-size="11" font-weight="500" text-anchor="middle" letter-spacing="0.08em">DAY 0</text>
-            <text x="20" y="94" fill="#fafafa" font-family="'Mona Sans', ui-monospace, SF Mono, Menlo, monospace" font-size="14" font-weight="600">Cytidel Spotlight</text>
-            <text x="20" y="112" fill="#71717a" font-family="'Mona Sans', ui-monospace, SF Mono, Menlo, monospace" font-size="12">Signal surfaces</text>
-            <line x1="180" y1="100" x2="720" y2="100" stroke="#80FC13" stroke-width="2" stroke-linecap="round" stroke-opacity="0.55"/>
-            <circle cx="180" cy="100" r="11" fill="#80FC13" fill-opacity="0.18"/>
-            <circle cx="180" cy="100" r="5.5" fill="#80FC13"/>
-            <text x="20" y="174" fill="#fafafa" font-family="'Mona Sans', ui-monospace, SF Mono, Menlo, monospace" font-size="14" font-weight="600">CISA KEV</text>
-            <text x="20" y="192" fill="#71717a" font-family="'Mona Sans', ui-monospace, SF Mono, Menlo, monospace" font-size="12">Signal catches up</text>
-            <line x1="180" y1="162" x2="720" y2="162" stroke="#34343b" stroke-width="2" stroke-linecap="round"/>
-            <circle cx="245" cy="162" r="5" fill="#a1a1aa"/>
-            <circle cx="390" cy="162" r="5" fill="#a1a1aa"/>
-            <circle cx="680" cy="162" r="6.5" fill="#80FC13" fill-opacity="0.18"/>
-            <circle cx="680" cy="162" r="5.5" fill="#80FC13"/>
-            <line x1="245" y1="168" x2="245" y2="196" stroke="#34343b" stroke-width="1"/>
-            <line x1="390" y1="168" x2="390" y2="196" stroke="#34343b" stroke-width="1"/>
-            <line x1="680" y1="168" x2="680" y2="196" stroke="#80FC13" stroke-width="1" stroke-opacity="0.4"/>
-            <text x="245" y="212" fill="#71717a" font-family="'Mona Sans', ui-monospace, SF Mono, Menlo, monospace" font-size="10" font-weight="600" text-anchor="middle" letter-spacing="0.12em">MEDIAN</text>
-            <text x="245" y="232" fill="#fafafa" font-family="'Mona Sans', ui-monospace, SF Mono, Menlo, monospace" font-size="14" font-weight="600" text-anchor="middle">6 days</text>
-            <text x="390" y="212" fill="#71717a" font-family="'Mona Sans', ui-monospace, SF Mono, Menlo, monospace" font-size="10" font-weight="600" text-anchor="middle" letter-spacing="0.12em">MEAN</text>
-            <text x="390" y="232" fill="#fafafa" font-family="'Mona Sans', ui-monospace, SF Mono, Menlo, monospace" font-size="14" font-weight="600" text-anchor="middle">79 days</text>
-            <text x="680" y="212" fill="#80FC13" font-family="'Mona Sans', ui-monospace, SF Mono, Menlo, monospace" font-size="10" font-weight="600" text-anchor="middle" letter-spacing="0.12em">LONGEST</text>
-            <text x="680" y="232" fill="#fafafa" font-family="'Mona Sans', ui-monospace, SF Mono, Menlo, monospace" font-size="14" font-weight="600" text-anchor="middle">19 months</text>
-            <text x="680" y="250" fill="#71717a" font-family="'Mona Sans', ui-monospace, SF Mono, Menlo, monospace" font-size="11" font-style="italic" text-anchor="middle">≈ 578 days</text>
-            <text x="180" y="280" fill="#52525b" font-family="'Mona Sans', ui-monospace, SF Mono, Menlo, monospace" font-size="10" letter-spacing="0.04em">Horizontal axis compressed for readability. All deltas measured against CISA KEV publication.</text>
-          </svg>
+      <ul class="product-grid">
+        {products.map((p) => (
+          <li class="product-card">
+            <span class="tile" aria-hidden="true">
+              {p.icon === 'signal' && (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/><path d="M8.5 8.5a5 5 0 0 0 0 7"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M5.6 5.6a9 9 0 0 0 0 12.8"/><path d="M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>
+              )}
+              {p.icon === 'branch' && (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="19" cy="12" r="2"/><circle cx="19" cy="19" r="2"/><path d="M7 12h10"/><path d="M7 12c5 0 5-7 10-7"/><path d="M7 12c5 0 5 7 10 7"/></svg>
+              )}
+              {p.icon === 'chain' && (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="9" width="5" height="6" rx="1"/><rect x="9.5" y="9" width="5" height="6" rx="1"/><rect x="16.5" y="9" width="5" height="6" rx="1"/><path d="M7.5 12h2M14.5 12h2"/></svg>
+              )}
+            </span>
+            <h3 class="product-h">
+              <span class="product-name">{p.name}</span>
+              <span class="product-tagline">{p.tagline}</span>
+            </h3>
+            <p class="product-body">{p.body}</p>
+            <a class="product-link" href={p.href} data-analytics={`CTA|${p.cta}|Home Meet Cytidel`}>
+              {p.cta}
+              <span class="arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Five pillars: the mid-page navy band -->
+  <section class="pillars lp-dark" aria-labelledby="pillars-h2">
+    <div class="container">
+      <div class="split-head pillars-head">
+        <div>
+          <p class="lp-eyebrow">How the platform works</p>
+          <h2 id="pillars-h2" class="display-h2">From the first signal to <span class="hi">your next move.</span></h2>
+        </div>
+        <p class="lead">Anticipate what is changing. Prioritise what deserves attention. Monitor what you depend on. Keep the evidence close, and put intelligence where it can be used.</p>
+      </div>
+
+      <ol class="pillar-rail">
+        {pillars.map((p, i) => (
+          <li class="pillar">
+            <span class="pillar-node" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <div class="pillar-content">
+              <h3 class="pillar-name">{p.name}</h3>
+              <div class="pillar-text">
+                <p class="pillar-tagline">{p.tagline}</p>
+                <p class="pillar-body">{p.body}</p>
+              </div>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- Customer proof -->
+  <section class="customer" aria-labelledby="customer-h2">
+    <div class="container">
+      <div class="customer-grid">
+        <h2 id="customer-h2" class="display-h2 customer-h2">Give your team its time back.</h2>
+        <figure class="proof-quote">
+          <blockquote><p>“Cytidel has enhanced the efficiency of our security operations by 95%. It is like having an extra team member dedicated to vulnerability intelligence.”</p></blockquote>
+          <figcaption>Threat Intelligence Manager, An Post</figcaption>
         </figure>
-
-        <p class="spotlight-supporting">Every alert comes with the evidence, the threat actor context, and the exploitation signals behind it. No tuning required. No new tabs to check. The intelligence flows into where your team already works.</p>
-
-        <div class="spotlight-footer">
-          <a href="/cytidel-platform">→ See the full platform</a>
-        </div>
+        <ul class="trust-pills" aria-label="Certification and hosting">
+          <li><span class="dot" aria-hidden="true"></span>ISO 27001:2022 certified</li>
+          <li><span class="dot" aria-hidden="true"></span>EU-hosted SaaS</li>
+        </ul>
       </div>
     </div>
   </section>
 
   <div class="divider"></div>
 
-  <section class="proof" aria-label="Proof">
-    <div class="container">
-      <div class="proof-grid">
-        <div class="proof-main">
-          <figure class="proof-quote">
-            <q>Cytidel has enhanced the efficiency of our security operations by 95%. It is like having an extra team member dedicated to vulnerability intelligence.</q>
-            <cite>— Threat Intelligence Manager, An Post</cite>
-          </figure>
-          <div class="proof-stats">
-            <div class="stat"><div class="num">98%</div><div class="label">Reduction in alert volume</div></div>
-            <div class="stat"><div class="num">4–8</div><div class="label">FTEs of capacity freed</div></div>
-          </div>
-        </div>
-        <div class="proof-aside">
-          <figure class="small-quote">
-            <q>This gives me the reassurance that I know I'm not missing something huge in the community.</q>
-            <cite>— Vulnerability Analyst</cite>
-          </figure>
-          <figure class="small-quote">
-            <q>Cytidel's data collection is better than anything else I've seen on the market.</q>
-            <cite>— Threat Intelligence Specialist</cite>
-          </figure>
-          <figure class="small-quote">
-            <q>The speed and accuracy of your work repeatedly keeps me ahead of the threats and the news-cycle.</q>
-            <cite>— Cytidel customer</cite>
-          </figure>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <div class="divider"></div>
-
+  <!-- FAQs -->
   <section class="faq" aria-labelledby="faq-h2">
     <div class="container">
-      <h2 id="faq-h2">The questions that come up most</h2>
-      <div class="faq-list" role="list">
-        {faqs.map((faq) => (
-          <details class="faq-item" role="listitem">
-            <summary class="faq-q">
-              <span>{faq.question}</span>
-              <span class="icon" aria-hidden="true"></span>
-            </summary>
-            <div class="faq-a"><div class="faq-a-inner">
-              {faq.answer}
-            </div></div>
-          </details>
-        ))}
+      <div class="faq-layout">
+        <h2 id="faq-h2" class="display-h2 faq-h2">The questions before the next step.</h2>
+        <div class="faq-list" role="list">
+          {homeFaqs.map((faq) => (
+            <details class="faq-item" role="listitem">
+              <summary class="faq-q">
+                <span>{faq.question}</span>
+                <span class="icon" aria-hidden="true"></span>
+              </summary>
+              <div class="faq-a"><div class="faq-a-inner">
+                {faq.answer}
+              </div></div>
+            </details>
+          ))}
+        </div>
       </div>
     </div>
   </section>
 
-  <div class="divider"></div>
-
+  <!-- Closing CTA -->
   <section class="final-cta" aria-labelledby="final-cta-h2">
     <div class="container">
       <div class="final-cta-card">
-        <h2 id="final-cta-h2">Ready to see Cytidel?</h2>
-        <p>Meet with a Cytidel expert to discuss how you can get ahead of emerging threats, understand the latest threat actor activity relevant to your business, and monitor critical software and suppliers 24/7.</p>
-        <a href="/book-a-demo" class="btn btn-primary" data-analytics="CTA|Book a Demo|Final CTA">
-          Book a Demo
-          <span class="arrow" aria-hidden="true">→</span>
-        </a>
+        <h2 id="final-cta-h2"><span class="h-line">Bring the backlog.</span> <span class="h-line">Leave with a clearer priority.</span></h2>
+        <p>See how exploitation evidence, adversary intent and supplier intelligence change the questions your team can answer. Start with a demo focused on the technology and suppliers that matter to you.</p>
+        <div class="final-cta-actions">
+          <a href="/book-a-demo" class="btn btn-primary" data-analytics="CTA|Request a demo|Final CTA">
+            Request a demo
+            <span class="arrow" aria-hidden="true">→</span>
+          </a>
+          <a href={BACKLOG_URL} class="btn btn-outline btn-outline-dark" data-analytics="CTA|See it on your own CVE backlog|Final CTA">
+            See it on your own CVE backlog
+            <span class="arrow" aria-hidden="true">→</span>
+          </a>
+        </div>
       </div>
     </div>
   </section>
@@ -346,8 +376,8 @@ const faqSchema = {
     padding-right: clamp(20px, 4vw, 48px);
   }
   section {
-    padding-top: clamp(48px, 6vw, 88px);
-    padding-bottom: clamp(48px, 6vw, 88px);
+    padding-top: clamp(56px, 7vw, 104px);
+    padding-bottom: clamp(56px, 7vw, 104px);
   }
   .divider {
     max-width: 1280px;
@@ -356,20 +386,73 @@ const faqSchema = {
     opacity: 0.6;
   }
 
-  /* Shared headings */
+  /* Shared type */
+  .eyebrow {
+    /* Plain capitals with a rule, as on the rest of the site */
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    line-height: 1.4;
+    color: var(--color-accent-deep);
+    margin: 0 0 20px;
+  }
+  .eyebrow::after {
+    content: "";
+    flex: none;
+    width: 56px;
+    height: 1.5px;
+    background: currentColor;
+    opacity: 0.8;
+  }
+  .pillars .lp-eyebrow { margin: 0 0 20px; }
+  .display-h2,
   .hero h1,
-  .monday-morning h2,
-  .what h2,
-  .faq h2,
-  .morning-help h3,
-  .spotlight-headline,
   .final-cta-card h2 {
     font-family: var(--font-display);
     font-weight: 700;
     color: var(--color-text);
-    letter-spacing: -0.02em;
     margin: 0;
   }
+  .display-h2 {
+    font-size: clamp(2rem, 4.2vw, 3.25rem);
+    line-height: 1.06;
+    letter-spacing: -0.028em;
+  }
+  .h-line { display: block; }
+  .hi { color: var(--color-accent-deep); }
+  .lead {
+    font-size: clamp(1.02rem, 1.5vw, 1.18rem);
+    line-height: 1.6;
+    color: var(--color-text-secondary);
+    margin: 0;
+  }
+  /* Head with the headline on the left and its paragraph on the right */
+  .split-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: clamp(24px, 5vw, 80px);
+    align-items: end;
+    margin-bottom: clamp(40px, 5vw, 64px);
+  }
+  @media (max-width: 960px) {
+    .split-head { grid-template-columns: 1fr; gap: 20px; }
+  }
+  .tile {
+    flex: none;
+    width: 56px;
+    height: 56px;
+    border-radius: 12px;
+    background: var(--color-accent-tile);
+    color: var(--color-accent-deep);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .tile svg { width: 28px; height: 28px; }
 
   /* Hero */
   .hero {
@@ -392,7 +475,6 @@ const faqSchema = {
   }
   .hero-inner { position: relative; z-index: 1; }
   .hero-eyebrow {
-    /* Nov 2026 uplift: plain capitals with a rule, from the marketing mockups (was a pill / small text) */
     display: inline-flex;
     align-items: center;
     gap: 14px;
@@ -413,23 +495,37 @@ const faqSchema = {
     opacity: 0.8;
   }
   .hero h1 {
-    font-size: clamp(3rem, 8.2vw, 6.6rem);
+    font-size: clamp(2.5rem, 6.4vw, 5.75rem);
     line-height: 1.03;
     letter-spacing: -0.03em;
   }
   .hero h1 .line-1,
-  .hero h1 .line-2 { color: var(--color-text); display: block; text-wrap: balance; }
-  .hi-soft,
-  .hi-deep { color: var(--color-accent-deep); }
+  .hero h1 .line-2 { display: block; text-wrap: balance; }
   .hero-sub {
     margin: 28px 0 0;
+    max-width: 44em;
     font-size: clamp(1.05rem, 1.6vw, 1.25rem);
     line-height: 1.55;
     color: var(--color-text-secondary);
   }
-  .hero-cta { margin-top: 40px; }
+  .hero-support {
+    margin: 18px 0 0;
+    padding-left: 16px;
+    border-left: 2px solid var(--color-accent);
+    max-width: 44em;
+    font-size: clamp(1rem, 1.4vw, 1.12rem);
+    font-weight: 600;
+    line-height: 1.5;
+    color: var(--color-text);
+  }
+  .hero-cta {
+    margin-top: 40px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
 
-  /* Awards strip */
+  /* Awards strip (unchanged) */
   .awards-strip {
     padding-top: clamp(4px, 1vw, 10px);
     padding-bottom: clamp(44px, 6vw, 76px);
@@ -482,429 +578,423 @@ const faqSchema = {
     }
   }
 
-  /* Hero product preview */
+  /* Hero visual: product fragments from signal to outcome (HeroSignals) */
   .hero-product {
     padding-top: 0;
     padding-bottom: clamp(48px, 6vw, 80px);
     position: relative;
   }
   .hero-product .container { position: relative; z-index: 1; }
-  .hero-product::before {
-    content: "";
-    position: absolute;
-    top: -80px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 70%;
-    height: 140px;
-    background: radial-gradient(ellipse at center, rgba(128, 252, 19, 0.18) 0%, transparent 65%);
-    pointer-events: none;
-    filter: blur(28px);
-    z-index: 0;
-  }
-  .product-frame {
-    position: relative;
-    border-radius: 14px;
-    overflow: hidden;
-    background: #fff;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    box-shadow:
-      0 40px 90px -20px rgba(0, 0, 0, 0.55),
-      0 0 70px rgba(128, 252, 19, 0.10);
-  }
-  .product-frame picture,
-  .product-frame img {
-    display: block;
-    width: 100%;
-    height: auto;
-  }
 
-  /* Proof strip */
+  /* Proof strip: three results split by rules */
   .proof-strip {
-    padding-top: 0;
-    padding-bottom: clamp(40px, 5vw, 64px);
+    padding-top: clamp(48px, 5.5vw, 72px);
+    padding-bottom: clamp(48px, 5.5vw, 72px);
   }
-  .proof-strip-grid {
+  .proof-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 0;
-    padding-top: clamp(28px, 3.5vw, 40px);
-    border-top: 1px solid var(--color-border);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .proof-item {
-    padding: 0 clamp(16px, 3vw, 32px);
-    border-left: 1px solid var(--color-border);
+    padding: 0 clamp(20px, 3vw, 40px);
+    min-width: 0;
   }
-  .proof-item:first-child { border-left: none; padding-left: 0; }
+  .proof-item:first-child { padding-left: 0; }
   .proof-item:last-child { padding-right: 0; }
-  .proof-item .num {
+  .proof-item + .proof-item { border-left: 1px solid var(--color-border); }
+  .proof-stat {
+    margin: 0 0 14px;
     font-family: var(--font-display);
-    font-size: clamp(1.15rem, 1.8vw, 1.35rem);
-    font-weight: 700;
-    color: var(--color-accent-deep);
-    letter-spacing: -0.015em;
-    line-height: 1.25;
-    margin-bottom: 8px;
-    text-wrap: balance;
   }
-  .proof-item .num strong { font-weight: 700; }
-  .proof-item p {
-    color: var(--color-text-secondary);
-    font-size: clamp(0.88rem, 1.2vw, 0.95rem);
-    line-height: 1.55;
-    margin: 0;
-  }
-  @media (max-width: 760px) {
-    .proof-strip-grid { grid-template-columns: 1fr; gap: 22px; }
-    .proof-item { border-left: none; padding: 0; }
-    .proof-item + .proof-item {
-      padding-top: 22px;
-      border-top: 1px solid var(--color-border);
-    }
-  }
-
-  /* Monday morning */
-  .monday-morning h2 {
-    margin-bottom: clamp(32px, 4vw, 48px);
-    font-size: clamp(1.75rem, 3.4vw, 2.6rem);
-    letter-spacing: -0.018em;
-    line-height: 1.08;
-  }
-  .morning-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: clamp(20px, 2.5vw, 28px);
-    align-items: stretch;
-  }
-  .morning-stats {
-    display: grid;
-    gap: clamp(16px, 2vw, 20px);
-    align-content: start;
-  }
-  .stat-card {
-    background: var(--color-surface);
-    border-radius: 12px;
-    border-left: 3px solid var(--color-accent);
-    padding: clamp(24px, 3vw, 32px);
-  }
-  .stat-card .big {
+  .proof-stat strong {
     display: block;
-    font-family: var(--font-display);
-    font-size: clamp(2.4rem, 5vw, 3.4rem);
+    font-size: clamp(2.6rem, 4.6vw, 3.75rem);
     font-weight: 700;
-    color: var(--color-accent-deep);
-    letter-spacing: -0.03em;
     line-height: 1;
-    margin-bottom: 10px;
-  }
-  .stat-card p {
-    font-size: clamp(1rem, 1.4vw, 1.1rem);
-    color: var(--color-text-secondary);
-    line-height: 1.5;
-    margin: 0;
-  }
-  .morning-pull {
-    font-family: var(--font-display);
-    font-size: clamp(1.15rem, 1.8vw, 1.45rem);
-    line-height: 1.35;
-    letter-spacing: -0.012em;
-    color: var(--color-text);
-    padding-left: clamp(20px, 3vw, 28px);
-    border-left: 2px solid var(--color-accent);
-    font-style: italic;
-    margin: 0;
-  }
-  .morning-help {
-    background: linear-gradient(135deg, var(--color-dark-surface) 0%, var(--color-dark-bg) 100%);
-    border-radius: 16px;
-    padding: clamp(32px, 4vw, 52px);
-    color: var(--color-dark-text);
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-  }
-  .morning-help h3 {
-    color: var(--color-accent);
-    font-size: clamp(1.4rem, 2.4vw, 1.9rem);
-    margin: 0 0 18px;
-    letter-spacing: -0.015em;
-  }
-  .morning-help p {
-    color: var(--color-dark-text-secondary);
-    font-size: clamp(1.05rem, 1.5vw, 1.18rem);
-    line-height: 1.6;
-    margin: 0;
-  }
-  @media (max-width: 820px) {
-    .morning-grid { grid-template-columns: 1fr; }
-  }
-  .deeper-link {
-    margin-top: clamp(32px, 4vw, 48px);
-    text-align: center;
-  }
-  .deeper-link a {
+    letter-spacing: -0.04em;
     color: var(--color-accent-deep);
-    font-weight: 600;
-    font-size: 0.98rem;
   }
-  .deeper-link a:hover { text-decoration: underline; }
+  .proof-stat span {
+    display: block;
+    margin-top: 8px;
+    font-size: clamp(1.05rem, 1.5vw, 1.2rem);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--color-text);
+  }
+  .proof-text {
+    margin: 0;
+    font-size: clamp(0.94rem, 1.25vw, 1rem);
+    line-height: 1.6;
+    color: var(--color-text-secondary);
+  }
+  .proof-mini-quote { margin: 0; }
+  .proof-mini-quote blockquote { margin: 0; }
+  .proof-mini-quote blockquote p {
+    margin: 0;
+    font-size: clamp(0.94rem, 1.25vw, 1rem);
+    line-height: 1.6;
+    color: var(--color-text);
+  }
+  .proof-mini-quote figcaption {
+    margin-top: 8px;
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--color-text-secondary);
+  }
+  .proof-note {
+    margin: 10px 0 0;
+    font-size: 0.8rem;
+    color: var(--color-text-tertiary);
+  }
+  @media (max-width: 700px) {
+    .proof-list { grid-template-columns: 1fr; }
+    .proof-item { padding: 26px 0; }
+    .proof-item:first-child { padding-top: 0; }
+    .proof-item:last-child { padding-bottom: 0; }
+    .proof-item + .proof-item { border-left: 0; border-top: 1px solid var(--color-border); }
+  }
 
-  /* What Cytidel does */
-  .what h2 {
-    margin-bottom: clamp(32px, 4vw, 48px);
-    font-size: clamp(1.75rem, 3.4vw, 2.6rem);
-    letter-spacing: -0.018em;
-    line-height: 1.08;
+  /* Why now */
+  .eyebrow-pair { flex-wrap: wrap; row-gap: 6px; }
+  .eyebrow-pair::after { content: none; }
+  .eyebrow-rule {
+    flex: none;
+    width: 40px;
+    height: 1.5px;
+    background: currentColor;
+    opacity: 0.8;
   }
-  .what p {
-    font-size: clamp(1.02rem, 1.5vw, 1.15rem);
-    line-height: 1.7;
-    color: var(--color-text-secondary);
-    margin: 0;
+  .eyebrow-second { color: var(--color-text-secondary); }
+  .why-now-h2 .h-setup { color: var(--color-text-secondary); }
+  .why-now-lead {
+    margin-top: clamp(20px, 2.4vw, 28px);
+    max-width: 46em;
   }
-  .what p + p { margin-top: 1.4em; }
-  .what p strong {
-    color: var(--color-text);
-    font-weight: 600;
-    letter-spacing: -0.003em;
-  }
-  .domain-cards {
+  .point-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: clamp(16px, 2vw, 22px);
-    margin: clamp(32px, 4vw, 48px) 0;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: clamp(44px, 5.5vw, 72px);
   }
-  .domain-card {
-    padding: clamp(22px, 2.8vw, 28px);
-    background: var(--color-bg-elev);
-    border: 1px solid transparent;
-    border-radius: 12px;
+  .point {
     display: grid;
-    gap: 14px;
+    gap: 16px;
     align-content: start;
-    transition: border-color 0.2s ease, background 0.2s ease;
+    padding: 4px clamp(20px, 2.8vw, 40px);
+    min-width: 0;
   }
-  .domain-card:hover {
-    background: var(--color-surface-2);
-    border-color: var(--color-border);
-  }
-  .domain-card .icon {
-    width: 36px;
-    height: 36px;
-    color: var(--color-accent-deep);
-    display: inline-flex;
-  }
-  .domain-card h4 {
+  .point:first-child { padding-left: 0; }
+  .point:last-child { padding-right: 0; }
+  .point + .point { border-left: 1px solid var(--color-border); }
+  .point h3 {
     font-family: var(--font-display);
-    font-size: clamp(1rem, 1.4vw, 1.1rem);
-    font-weight: 600;
-    letter-spacing: -0.005em;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.3;
     color: var(--color-text);
     margin: 0;
+    font-size: clamp(1.15rem, 1.7vw, 1.35rem);
   }
-  .domain-card p {
-    font-size: clamp(0.92rem, 1.3vw, 0.98rem);
-    line-height: 1.6;
-    color: var(--color-text-secondary);
+  .point p {
     margin: 0;
+    font-size: clamp(0.96rem, 1.35vw, 1.02rem);
+    line-height: 1.65;
+    color: var(--color-text-secondary);
   }
   @media (max-width: 880px) {
-    .domain-cards { grid-template-columns: 1fr; }
+    .point-grid { grid-template-columns: 1fr; }
+    .point { padding: 24px 0; }
+    .point:first-child { padding-top: 0; }
+    .point:last-child { padding-bottom: 0; }
+    .point + .point { border-left: 0; border-top: 1px solid var(--color-border); }
   }
 
-  /* Spotlight (dark card) */
-  .spotlight-card {
-    position: relative;
-    background: var(--color-dark-bg);
-    border: 1px solid var(--color-dark-border);
-    border-radius: 16px;
-    padding: clamp(40px, 6vw, 80px) clamp(28px, 4vw, 56px);
-    color: var(--color-dark-text);
-  }
-  .spotlight-card .eyebrow {
-    display: inline-block;
-    font-size: 0.78rem;
-    font-weight: 500;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--color-accent);
-    margin-bottom: 18px;
-  }
-  .spotlight-headline {
-    margin: 0 0 6px;
-    font-size: clamp(1.4rem, 2.5vw, 1.95rem);
-    line-height: 1.2;
-    color: var(--color-dark-text);
-  }
-  .spotlight-supporting {
+  /* Meet Cytidel: grey band, three product cards */
+  .meet { background: var(--color-bg-elev); }
+  .product-grid {
+    list-style: none;
     margin: 0;
-    font-size: clamp(1.02rem, 1.5vw, 1.18rem);
-    line-height: 1.55;
-    color: var(--color-dark-text-secondary);
-    font-weight: 400;
-    letter-spacing: -0.003em;
-  }
-  .spotlight-supporting + .spotlight-supporting { margin-top: 0.85em; }
-  .spotlight-supporting .lead-num {
-    color: var(--color-accent);
-    font-weight: 600;
-  }
-  .spotlight-chart {
-    margin: clamp(40px, 5vw, 64px) 0;
-    padding: clamp(24px, 3.5vw, 40px) clamp(20px, 3vw, 32px);
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid var(--color-dark-border);
-    border-radius: 12px;
-  }
-  .spotlight-chart svg {
-    display: block;
-    width: 100%;
-    height: auto;
-    max-width: 760px;
-    margin: 0 auto;
-  }
-  .spotlight-footer {
-    margin-top: clamp(28px, 3.5vw, 40px);
-    padding-top: clamp(24px, 3vw, 32px);
-    border-top: 1px solid var(--color-dark-border);
-  }
-  .spotlight-footer a {
-    color: var(--color-accent);
-    font-weight: 600;
-    font-size: 0.98rem;
-  }
-  .spotlight-footer a:hover { text-decoration: underline; }
-
-  /* Proof section */
-  .proof-grid {
+    padding: 0;
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: clamp(28px, 4vw, 56px);
-    align-items: stretch;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(16px, 2vw, 24px);
   }
-  .proof-main {
+  .product-card {
+    position: relative;
     display: flex;
     flex-direction: column;
-    gap: clamp(18px, 2.2vw, 24px);
+    align-items: flex-start;
+    gap: 18px;
+    min-width: 0;
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    padding: clamp(26px, 2.8vw, 36px);
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
   }
-  .proof-main .proof-quote { flex: 1; }
+  .product-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--color-border-strong);
+    box-shadow: 0 22px 44px -24px rgba(12, 26, 34, 0.28);
+  }
+  .product-h {
+    margin: 4px 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .product-name {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    line-height: 1.4;
+    color: var(--color-accent-deep);
+  }
+  .product-tagline {
+    font-family: var(--font-display);
+    font-size: clamp(1.45rem, 2.1vw, 1.8rem);
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -0.022em;
+    color: var(--color-text);
+    text-wrap: balance;
+  }
+  .product-body {
+    flex: 1;
+    margin: 0;
+    font-size: clamp(0.96rem, 1.3vw, 1.02rem);
+    line-height: 1.65;
+    color: var(--color-text-secondary);
+  }
+  .product-link {
+    align-self: stretch;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 6px;
+    padding-top: 18px;
+    border-top: 1px solid var(--color-border);
+    font-weight: 600;
+    font-size: 0.98rem;
+    color: var(--color-text);
+    text-decoration: none;
+  }
+  .product-link .arrow {
+    color: var(--color-accent-deep);
+    transition: transform 0.2s ease;
+  }
+  .product-card:hover .product-link .arrow { transform: translateX(4px); }
+  /* The whole card is the way in: the link's box covers the card */
+  .product-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 16px;
+  }
+  .product-link:focus-visible { outline: none; }
+  .product-link:focus-visible::after {
+    outline: 2px solid var(--color-accent-deep);
+    outline-offset: 3px;
+  }
+  @media (max-width: 960px) {
+    .product-grid { grid-template-columns: 1fr; }
+  }
+
+  /* Five pillars: navy band, numbered rail */
+  .pillars {
+    padding-top: clamp(64px, 8vw, 120px);
+    padding-bottom: clamp(64px, 8vw, 120px);
+  }
+  .pillars .lead { color: var(--color-dark-text-secondary); }
+  .pillar-rail {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .pillar {
+    --pad: clamp(26px, 3vw, 38px);
+    --node: 48px;
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--node) minmax(0, 1fr);
+    column-gap: clamp(20px, 3vw, 40px);
+  }
+  /* Rail segment from this node down to the next one */
+  .pillar::before {
+    content: "";
+    position: absolute;
+    left: calc(var(--node) / 2 - 0.75px);
+    width: 1.5px;
+    top: calc(var(--pad) + var(--node) + 6px);
+    bottom: calc(6px - var(--pad));
+    background: rgba(128, 252, 19, 0.35);
+  }
+  .pillar:last-child::before { content: none; }
+  .pillar-node {
+    margin-top: var(--pad);
+    width: var(--node);
+    height: var(--node);
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-navy);
+    border: 1.5px solid rgba(128, 252, 19, 0.6);
+    color: var(--color-accent);
+    font-size: 0.86rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+  .pillar-content {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.3fr);
+    gap: 12px clamp(20px, 3.5vw, 56px);
+    align-items: start;
+    padding: var(--pad) 0;
+    border-top: 1px solid var(--color-dark-border);
+  }
+  .pillar:first-child .pillar-content { border-top: 0; }
+  .pillar-name {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.9rem, 3.6vw, 3rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.035em;
+    color: var(--color-dark-text);
+    padding-top: 2px;
+  }
+  .pillar-tagline {
+    margin: 0 0 8px;
+    font-family: var(--font-display);
+    font-size: clamp(1.12rem, 1.6vw, 1.3rem);
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    color: var(--color-dark-text);
+  }
+  .pillar-body {
+    margin: 0;
+    max-width: 40em;
+    font-size: clamp(0.98rem, 1.3vw, 1.05rem);
+    line-height: 1.65;
+    color: var(--color-dark-text-secondary);
+  }
+  @media (max-width: 760px) {
+    .pillar { --node: 38px; column-gap: 16px; }
+    .pillar-node { font-size: 0.78rem; }
+    .pillar-content { grid-template-columns: 1fr; gap: 12px; }
+    .pillar-name { font-size: 1.85rem; padding-top: 4px; }
+  }
+
+  /* Customer proof: headline + chips beside the quote card */
+  .customer-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.25fr);
+    /* Headline and chips sit centred beside the quote card */
+    grid-template-areas:
+      ". quote"
+      "head quote"
+      "pills quote"
+      ". quote";
+    grid-template-rows: 1fr auto auto 1fr;
+    gap: 0 clamp(28px, 5vw, 80px);
+    align-items: start;
+  }
+  .customer-h2 { grid-area: head; margin-bottom: 24px; }
+  .customer-grid .proof-quote { grid-area: quote; }
+  .customer-grid .trust-pills { grid-area: pills; }
   .proof-quote {
     position: relative;
     margin: 0;
     background: var(--color-surface);
-    border-radius: 12px;
-    padding: clamp(34px, 4vw, 50px) clamp(28px, 3.5vw, 44px) clamp(28px, 3.5vw, 40px);
+    border-radius: 16px;
+    padding: clamp(32px, 4vw, 52px) clamp(28px, 3.5vw, 48px);
   }
   .proof-quote::before {
-    content: "\201C";
+    content: "";
     position: absolute;
-    top: 10px;
-    left: 22px;
-    font-family: var(--font-display);
-    font-size: clamp(3.6rem, 6vw, 5.5rem);
-    font-weight: 700;
-    line-height: 0.7;
-    letter-spacing: -0.05em;
-    color: var(--color-accent-deep);
-    opacity: 0.26;
-    pointer-events: none;
+    left: 0;
+    top: clamp(28px, 3.5vw, 44px);
+    bottom: clamp(28px, 3.5vw, 44px);
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--color-accent);
   }
-  .proof-quote q {
-    display: block;
-    position: relative;
-    z-index: 1;
-    margin-top: clamp(26px, 3.5vw, 40px);
-    font-family: var(--font-display);
-    font-size: clamp(1.25rem, 2.1vw, 1.65rem);
-    line-height: 1.35;
-    letter-spacing: -0.012em;
-    color: var(--color-text);
-    quotes: none;
-  }
-  .proof-quote q::before, .proof-quote q::after { content: none; }
-  .proof-quote cite {
-    display: block;
-    margin-top: 24px;
-    font-style: normal;
-    font-size: 0.92rem;
-    color: var(--color-text-secondary);
-    font-weight: 500;
-  }
-  .proof-stats {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: clamp(16px, 2vw, 20px);
-  }
-  .stat {
-    background: var(--color-bg-elev);
-    border-radius: 12px;
-    padding: clamp(24px, 3vw, 32px);
-  }
-  .stat .num {
-    font-family: var(--font-display);
-    font-size: clamp(2rem, 3.4vw, 2.6rem);
-    letter-spacing: -0.025em;
-    color: var(--color-accent-deep);
-    font-weight: 700;
-    line-height: 1;
-    margin-bottom: 12px;
-  }
-  .stat .label {
-    color: var(--color-text);
-    font-weight: 500;
-    font-size: 0.95rem;
-    line-height: 1.4;
-  }
-  .proof-aside {
-    display: flex;
-    flex-direction: column;
-    gap: clamp(14px, 1.8vw, 18px);
-  }
-  .proof-aside .small-quote {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-  }
-  .small-quote {
+  .proof-quote blockquote { margin: 0; }
+  .proof-quote blockquote p {
     margin: 0;
-    padding: clamp(22px, 2.6vw, 30px) 0;
-    border-bottom: 1px solid var(--color-border);
-  }
-  .small-quote:first-child { padding-top: 0; }
-  .small-quote:last-child { border-bottom: none; padding-bottom: 0; }
-  .small-quote q {
-    display: block;
-    font-style: italic;
+    text-indent: -0.42em; /* hang the opening quote mark */
+    font-family: var(--font-display);
+    font-size: clamp(1.3rem, 2.3vw, 1.85rem);
+    line-height: 1.32;
+    letter-spacing: -0.015em;
     color: var(--color-text);
-    font-size: 1.05rem;
-    line-height: 1.55;
-    quotes: "\201C" "\201D";
   }
-  .small-quote q::before { content: open-quote; }
-  .small-quote q::after { content: close-quote; }
-  .small-quote cite {
-    display: block;
-    margin-top: 14px;
-    font-style: normal;
-    font-size: 0.85rem;
-    color: var(--color-text-tertiary);
+  .proof-quote figcaption {
+    margin-top: 24px;
+    font-size: 0.92rem;
+    font-weight: 500;
+    color: var(--color-text-secondary);
+  }
+  .proof-quote figcaption::before { content: "— "; }
+  .trust-pills {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .trust-pills li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border: 1px solid var(--color-border);
+    background: var(--color-bg-elev);
+    border-radius: 999px;
+    font-size: 0.82rem;
+    color: var(--color-text-secondary);
+  }
+  .trust-pills .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--color-accent);
   }
   @media (max-width: 880px) {
-    .proof-grid { grid-template-columns: 1fr; }
-    .proof-main .proof-quote, .proof-aside .small-quote { flex: initial; }
-  }
-  @media (max-width: 480px) {
-    .proof-stats { grid-template-columns: 1fr; }
+    .customer-grid {
+      grid-template-columns: 1fr;
+      grid-template-areas: "head" "quote" "pills";
+      grid-template-rows: auto;
+      row-gap: 24px;
+    }
+    .customer-h2 { margin-bottom: 0; }
   }
 
-  /* FAQ */
-  .faq h2 {
-    margin-bottom: clamp(48px, 6vw, 80px);
-    font-size: clamp(1.75rem, 3.4vw, 2.6rem);
-    letter-spacing: -0.018em;
-    line-height: 1.08;
+  /* FAQ: headline beside the accordion on wide screens */
+  .faq-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.8fr);
+    gap: clamp(28px, 5vw, 80px);
+    align-items: start;
   }
+  .faq-h2 {
+    position: sticky;
+    top: 100px;
+    font-size: clamp(1.9rem, 3.4vw, 2.75rem);
+  }
+  @media (max-width: 960px) {
+    .faq-layout { grid-template-columns: 1fr; gap: clamp(28px, 4vw, 40px); }
+    .faq-h2 { position: static; }
+  }
+  .faq-list { border-top: 1px solid var(--color-border); }
   .faq-item { border-bottom: 1px solid var(--color-border); }
   .faq-q {
     width: 100%;
@@ -965,7 +1055,7 @@ const faqSchema = {
     line-height: 1.7;
   }
 
-  /* Final CTA */
+  /* Closing CTA */
   .final-cta {
     text-align: center;
     border-top: 1px solid var(--color-border);
@@ -973,7 +1063,7 @@ const faqSchema = {
   .final-cta-card {
     background: linear-gradient(135deg, var(--color-dark-surface) 0%, var(--color-cta-bg) 100%);
     border-radius: 16px;
-    padding: clamp(56px, 8vw, 96px) clamp(28px, 4vw, 56px);
+    padding: clamp(56px, 8vw, 96px) clamp(24px, 4vw, 56px);
     text-align: center;
     color: var(--color-dark-text);
     position: relative;
@@ -981,10 +1071,11 @@ const faqSchema = {
   }
   .final-cta-card h2 {
     color: var(--color-dark-text);
-    font-size: clamp(1.6rem, 3vw, 2.4rem);
+    font-size: clamp(1.8rem, 3.6vw, 2.9rem);
     line-height: 1.08;
+    letter-spacing: -0.025em;
     margin: 0 auto 20px;
-    max-width: 720px;
+    max-width: 18em;
   }
   .final-cta-card p {
     font-size: clamp(1.02rem, 1.5vw, 1.15rem);
@@ -993,17 +1084,31 @@ const faqSchema = {
     margin: 0 auto 36px;
     max-width: 640px;
   }
+  .final-cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+  }
+  @media (max-width: 520px) {
+    .final-cta-card { padding-left: 20px; padding-right: 20px; }
+    .final-cta-actions { flex-direction: column; align-items: stretch; }
+    .final-cta-actions .btn { justify-content: center; padding-left: 16px; padding-right: 16px; }
+  }
 
   /* Buttons */
   .btn {
     display: inline-flex;
     align-items: center;
     gap: 8px;
+    max-width: 100%;
     padding: 14px 22px;
     border-radius: 10px;
     font-weight: 600;
     font-size: 0.98rem;
-    transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.2s ease;
+    line-height: 1.3;
+    text-align: center;
+    transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.2s ease, border-color 0.15s ease;
     border: 1px solid transparent;
     text-decoration: none;
   }
@@ -1015,6 +1120,22 @@ const faqSchema = {
     transform: translateY(-1px);
     box-shadow: 0 8px 30px rgba(128, 252, 19, 0.35);
   }
+  /* Secondary: outline (light tokens are re-pointed to dark ones inside .lp-dark) */
+  .btn-outline {
+    background: transparent;
+    color: var(--color-text);
+    border-color: var(--color-border-strong);
+  }
+  .btn-outline:hover {
+    transform: translateY(-1px);
+    border-color: var(--color-text);
+  }
+  .btn-outline-dark {
+    color: var(--color-dark-text);
+    border-color: rgba(244, 247, 246, 0.4);
+  }
+  .btn-outline-dark:hover { border-color: var(--color-dark-text); }
   .btn .arrow { transition: transform 0.2s ease; }
   .btn:hover .arrow { transform: translateX(3px); }
+  .final-cta-card .btn:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
 </style>

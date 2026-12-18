@@ -1,0 +1,10 @@
+---
+import ProductPage from '../components/product/ProductPage.astro';
+import SupplierWatchlist from '../components/sbm/SupplierWatchlist.astro';
+import BreachAlert from '../components/sbm/BreachAlert.astro';
+import { content } from '../data/product-pages/supply-chain-risks';
+---
+<ProductPage content={content}>
+  <SupplierWatchlist slot="hero-visual" />
+  <BreachAlert slot="how-visual" />
+</ProductPage>
