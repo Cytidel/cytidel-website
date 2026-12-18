@@ -1,0 +1,10 @@
+---
+import ProductPage from '../components/product/ProductPage.astro';
+import EmergingRiskList from '../components/aer/EmergingRiskList.astro';
+import RiskRecord from '../components/aer/RiskRecord.astro';
+import { content } from '../data/product-pages/advanced-emerging-risks';
+---
+<ProductPage content={content}>
+  <EmergingRiskList slot="hero-visual" />
+  <RiskRecord slot="how-visual" />
+</ProductPage>

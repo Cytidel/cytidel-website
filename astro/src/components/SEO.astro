@@ -4,7 +4,12 @@
 // so every page gets the same SEO chrome with just title/description props.
 //
 // Pages can pass `ogImage` (an absolute path like "/img/foo.jpg") to override
-// the default social card image per-page. Otherwise the product hero is used.
+// the default social card image per-page. Otherwise the share card is used:
+// the homepage headline with three small product pieces, 1200 x 630.
+
+const DEFAULT_OG_IMAGE = '/img/og-cytidel-exposure-intelligence.jpg';
+const DEFAULT_OG_ALT =
+  'Cytidel, the Exposure Intelligence Operating System. Attackers got AI. Defenders get the outcome.';
 
 interface Props {
   title: string;
@@ -16,14 +21,22 @@ interface Props {
 const {
   title,
   description,
-  ogImage = '/img/product-hero-1200.jpg',
+  ogImage = DEFAULT_OG_IMAGE,
   ogType = 'website',
 } = Astro.props;
 
 // Astro.site is set in astro.config.mjs; new URL() resolves the path
 // against it to produce absolute URLs for canonical + OG tags.
 const canonicalURL = new URL(Astro.url.pathname, Astro.site).toString();
-const ogImageURL = new URL(ogImage, Astro.site).toString();
+// On a Netlify deploy preview the share image is served from the preview
+// itself, so a pasted preview link shows the image from that build and not
+// whatever is live on cytidel.com. Canonical and og:url stay on the live site.
+const netlifyContext = process.env.CONTEXT;
+const previewBase =
+  netlifyContext && netlifyContext !== 'production' ? process.env.DEPLOY_PRIME_URL : undefined;
+const ogImageURL = new URL(ogImage, previewBase || Astro.site).toString();
+// Size and alt text are only known for the default card.
+const isDefaultImage = ogImage === DEFAULT_OG_IMAGE;
 ---
 
 <!-- Primary -->
@@ -38,6 +51,9 @@ const ogImageURL = new URL(ogImage, Astro.site).toString();
 <meta property="og:title" content={title} />
 {description && <meta property="og:description" content={description} />}
 <meta property="og:image" content={ogImageURL} />
+{isDefaultImage && <meta property="og:image:width" content="1200" />}
+{isDefaultImage && <meta property="og:image:height" content="630" />}
+{isDefaultImage && <meta property="og:image:alt" content={DEFAULT_OG_ALT} />}
 
 <!-- Twitter / X — uses its own meta vocabulary, summary_large_image
      renders the OG image as a wide card rather than a thumbnail. -->
@@ -46,3 +62,4 @@ const ogImageURL = new URL(ogImage, Astro.site).toString();
 <meta name="twitter:title" content={title} />
 {description && <meta name="twitter:description" content={description} />}
 <meta name="twitter:image" content={ogImageURL} />
+{isDefaultImage && <meta name="twitter:image:alt" content={DEFAULT_OG_ALT} />}

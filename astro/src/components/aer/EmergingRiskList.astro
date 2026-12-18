@@ -1,0 +1,267 @@
+---
+// Illustrative product view for the Advanced Emerging Risks hero: the list of
+// emerging risks the agents are tracking, each at its own evidence stage
+// (rumoured, corroborated, confirmed), with the kind of signal, when it last
+// changed and whether the viewer runs the affected product. A dark card over
+// the corner shows one risk moving up a stage. Fictional products and
+// package names only; no CVE IDs.
+
+type Stage = 'rumoured' | 'corroborated' | 'confirmed';
+const stageLabel: Record<Stage, string> = {
+  rumoured: 'Rumoured',
+  corroborated: 'Corroborated',
+  confirmed: 'Confirmed',
+};
+
+const risks: {
+  title: string;
+  product: string;
+  signal: string;
+  stage: Stage;
+  changed: string;
+  yours?: boolean;
+  focus?: boolean;
+}[] = [
+  { title: 'Authentication bypass', product: 'Northwind Edge Router', signal: 'No CVE yet', stage: 'corroborated', changed: '12 min ago', yours: true, focus: true },
+  { title: 'Upload flaw under attack', product: 'Meridian File Transfer', signal: 'CVE taking off', stage: 'confirmed', changed: '1 h ago', yours: true },
+  { title: 'Credential-stealing package', product: 'npm · brightline-sdk-auth', signal: 'Malicious package', stage: 'corroborated', changed: '3 h ago' },
+  { title: 'Remote code execution', product: 'Kestrel Door Controller', signal: 'No CVE yet', stage: 'rumoured', changed: '5 h ago' },
+  { title: 'Admin console exposed', product: 'Halcyon Payroll Portal', signal: 'No CVE yet', stage: 'rumoured', changed: 'yesterday' },
+];
+---
+<figure
+  class="erl lp-island"
+  role="img"
+  aria-label="Product view: a list of five emerging risks found by Cytidel's agents, each at a different evidence stage. An authentication bypass in Northwind Edge Router, with no CVE yet, has just moved from rumoured to corroborated and is in your inventory. An upload flaw in Meridian File Transfer is a CVE taking off and is confirmed. A credential-stealing software package is corroborated, and two risks with no CVE yet are still rumoured."
+>
+  <div class="erl-window" aria-hidden="true">
+    <div class="erl-bar">
+      <span class="erl-title">Emerging risks</span>
+      <span class="erl-live"><span class="erl-live-dot"></span>Agents scanning</span>
+      <span class="erl-filter">Evidence stage</span>
+    </div>
+    <div class="erl-table">
+      <div class="erl-row erl-head">
+        <span>Risk</span><span class="erl-col-signal">Signal</span><span>Evidence stage</span>
+      </div>
+      {risks.map((r) => (
+        <div class:list={['erl-row', { 'is-yours': r.yours, 'is-focus': r.focus }]}>
+          <span class="erl-name">
+            <b>{r.title}</b>
+            <small>{r.yours && <em>✓ You run</em>}{r.product}</small>
+          </span>
+          <span class="erl-col-signal"><i class="erl-signal">{r.signal}</i></span>
+          <span class="erl-stage-cell">
+            <i class:list={['erl-st', `erl-st-${r.stage}`]}>
+              <span class="erl-bars"><s></s><s></s><s></s></span>{stageLabel[r.stage]}
+            </i>
+            <small class="erl-changed">Updated {r.changed}</small>
+          </span>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <div class="erl-card" aria-hidden="true">
+    <div class="erl-card-top"><span class="erl-dot"></span>Evidence stage moved<span class="erl-time">12 min ago</span></div>
+    <div class="erl-card-name"><b>Authentication bypass</b></div>
+    <p class="erl-card-product">Northwind Edge Router · <span>In your inventory</span></p>
+    <div class="erl-move">
+      <i class="erl-st erl-st-rumoured"><span class="erl-bars"><s></s><s></s><s></s></span>Rumoured</i>
+      <span class="erl-move-arrow">→</span>
+      <i class="erl-st erl-st-corroborated"><span class="erl-bars"><s></s><s></s><s></s></span>Corroborated</i>
+    </div>
+    <dl>
+      <div><dt>Why</dt><dd>A second researcher reproduced it</dd></div>
+      <div><dt>Sources</dt><dd>3, independent of each other</dd></div>
+    </dl>
+    <div class="erl-card-actions"><span class="erl-btn">View evidence</span><span class="erl-btn-ghost">Indicators · 4</span></div>
+  </div>
+</figure>
+
+<style>
+  /* Sized by its own width, not the viewport: in the hero it is half the
+     page at 1024 but full width at 768. */
+  .erl {
+    position: relative;
+    margin: 0;
+    font-family: var(--font-sans);
+    max-width: 100%;
+    container-type: inline-size;
+  }
+
+  /* List window; the bottom margin is the room the card hangs into */
+  .erl-window {
+    margin-bottom: 96px;
+    background: #fff;
+    border: 1px solid var(--color-border);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 30px 80px -20px rgba(12, 26, 34, 0.18), 0 12px 30px -10px rgba(12, 26, 34, 0.08);
+  }
+  .erl-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--color-border);
+  }
+  .erl-title { font-weight: 700; font-size: 0.95rem; color: var(--color-text); margin-right: auto; }
+  .erl-live {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--color-accent-deep);
+  }
+  .erl-live-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--color-accent);
+    box-shadow: 0 0 0 3px rgba(128, 252, 19, 0.25);
+  }
+  .erl-filter {
+    font-size: 0.74rem;
+    color: var(--color-text-tertiary);
+    border: 1px dashed var(--color-border-strong);
+    border-radius: 7px;
+    padding: 5px 10px;
+  }
+
+  .erl-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr) minmax(0, 1.15fr);
+    align-items: center;
+    gap: 10px;
+    padding: 11px 18px;
+    border-bottom: 1px solid var(--color-border);
+    font-size: 0.78rem;
+    color: var(--color-text-secondary);
+  }
+  .erl-row:last-child { border-bottom: 0; }
+  .erl-head {
+    padding-top: 9px;
+    padding-bottom: 9px;
+    background: var(--color-bg);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-text-tertiary);
+  }
+  .erl-row.is-focus { background: var(--color-accent-tile); box-shadow: inset 3px 0 0 var(--color-accent-deep); }
+
+  .erl-name { display: flex; flex-direction: column; min-width: 0; gap: 1px; }
+  .erl-name b { font-weight: 600; color: var(--color-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .erl-name small { font-size: 0.7rem; color: var(--color-text-tertiary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .erl-name em { font-style: normal; font-weight: 700; color: var(--color-accent-deep); margin-right: 5px; }
+
+  .erl-signal {
+    display: inline-block;
+    font-style: normal;
+    font-weight: 600;
+    font-size: 0.68rem;
+    padding: 2px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--color-border-strong);
+    color: var(--color-text);
+    white-space: nowrap;
+  }
+
+  .erl-stage-cell { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
+  .erl-changed { font-size: 0.68rem; color: var(--color-text-tertiary); white-space: nowrap; }
+
+  /* Evidence stage pill: three segments, filled to the stage reached. */
+  .erl-st {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-style: normal;
+    font-weight: 700;
+    font-size: 0.68rem;
+    padding: 3px 9px 3px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+    border: 1px solid transparent;
+  }
+  .erl-bars { display: inline-flex; gap: 2px; }
+  .erl-bars s { display: block; width: 8px; height: 5px; border-radius: 1.5px; background: rgba(12, 26, 34, 0.13); }
+  .erl-st-rumoured { background: #f4f6f7; color: #4b5a63; border-color: rgba(12, 26, 34, 0.22); border-style: dashed; }
+  .erl-st-rumoured .erl-bars s:nth-child(-n + 1) { background: #7b8890; }
+  .erl-st-corroborated { background: #fbf1de; color: #8a5a12; }
+  .erl-st-corroborated .erl-bars s:nth-child(-n + 2) { background: #8a5a12; }
+  .erl-st-confirmed { background: #fbe6e3; color: #a63a28; }
+  .erl-st-confirmed .erl-bars s { background: #b8432f; }
+
+  /* Dark card over the bottom-left corner: one risk moving up a stage.
+     It hangs off the white list onto the navy hero, so it needs to separate
+     from both: a step lighter than the navy band, a light border, and a
+     deeper shadow with a faint green glow. Same treatment as the alert card
+     in sbm/SupplierWatchlist.astro. */
+  .erl-card {
+    position: absolute;
+    left: -14px;
+    bottom: 0;
+    width: 72%;
+    padding: 16px 18px;
+    border-radius: 14px;
+    background: var(--color-dark-surface);
+    border: 1px solid var(--color-dark-border-strong);
+    color: var(--color-dark-text);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.06),
+      0 28px 64px -18px rgba(0, 0, 0, 0.7),
+      0 0 44px -6px rgba(128, 252, 19, 0.22);
+    z-index: 2;
+  }
+  .erl-card-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+  }
+  .erl-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--color-accent); box-shadow: 0 0 0 4px rgba(128, 252, 19, 0.2); }
+  .erl-time { margin-left: auto; letter-spacing: 0; text-transform: none; font-weight: 500; color: var(--color-dark-text-tertiary); }
+  .erl-card-name { margin-top: 10px; }
+  .erl-card-name b { font-family: var(--font-display); font-size: 1.02rem; font-weight: 600; letter-spacing: -0.01em; }
+  .erl-card-product { margin: 2px 0 0; font-size: 0.74rem; color: var(--color-dark-text-secondary); }
+  .erl-card-product span { color: var(--color-accent); font-weight: 600; }
+  .erl-move { display: flex; align-items: center; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .erl-move .erl-st-rumoured { opacity: 0.75; }
+  .erl-move-arrow { color: var(--color-dark-text-tertiary); font-size: 0.9rem; }
+  .erl-card dl { margin: 12px 0 0; display: grid; gap: 6px; }
+  .erl-card dl div { display: grid; grid-template-columns: 64px 1fr; font-size: 0.76rem; }
+  .erl-card dt { color: var(--color-dark-text-tertiary); }
+  .erl-card dd { margin: 0; color: var(--color-dark-text); font-weight: 500; }
+  .erl-card-actions { display: flex; gap: 8px; margin-top: 14px; }
+  .erl-btn, .erl-btn-ghost { font-size: 0.72rem; font-weight: 600; padding: 7px 12px; border-radius: 8px; white-space: nowrap; }
+  .erl-btn { background: var(--color-accent); color: #0b2000; }
+  .erl-btn-ghost { border: 1px solid var(--color-dark-border-strong); color: var(--color-dark-text); }
+
+  /* Narrow (phone, or the half-width hero at 1024): each risk on two lines,
+     four rows, and the card below the list instead of over it. */
+  @container (max-width: 500px) {
+    .erl-window { margin-bottom: 0; }
+    .erl-filter { display: none; }
+    .erl-head { display: none; }
+    .erl-row {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas: "name stage" "signal stage";
+      row-gap: 7px;
+      padding-inline: 14px;
+    }
+    .erl-name { grid-area: name; }
+    .erl-col-signal { grid-area: signal; }
+    .erl-stage-cell { grid-area: stage; align-items: flex-end; }
+    /* the card overlaps only the last row's padding */
+    .erl-row:last-child { display: none; }
+    .erl-row:nth-last-child(2) { border-bottom: 0; padding-bottom: 34px; }
+    .erl-card { position: relative; left: auto; width: auto; margin: -24px 12px 0; }
+  }
+</style>

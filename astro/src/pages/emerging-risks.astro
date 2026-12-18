@@ -1,0 +1,10 @@
+---
+import ProductPage from '../components/product/ProductPage.astro';
+import RiskRatingCard from '../components/er/RiskRatingCard.astro';
+import BacklogTriage from '../components/er/BacklogTriage.astro';
+import { content } from '../data/product-pages/emerging-risks';
+---
+<ProductPage content={content}>
+  <RiskRatingCard slot="hero-visual" />
+  <BacklogTriage slot="how-visual" />
+</ProductPage>

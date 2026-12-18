@@ -1,0 +1,243 @@
+---
+// Illustrative product view for "How it works": one emerging risk opened up,
+// telling the worked example from the copy on a fictional product. A login
+// bypass in a VPN appliance is picked up as a rumour with no CVE, moves to
+// corroborated when a second researcher reproduces it and exploit code
+// appears, and is confirmed by the vendor's advisory. Shows the evidence
+// ladder, the dated timeline with each entry's source type, the inventory
+// match and the indicators. Sample indicators use documentation-reserved
+// addresses (RFC 5737) and the .example domain.
+
+type Stage = 'rumoured' | 'corroborated' | 'confirmed';
+
+const ladder: { stage: Stage; label: string; date: string; meaning: string }[] = [
+  { stage: 'rumoured', label: 'Rumoured', date: '9 Dec', meaning: 'One unconfirmed source' },
+  { stage: 'corroborated', label: 'Corroborated', date: '11 Dec', meaning: 'Independent sources agree' },
+  { stage: 'confirmed', label: 'Confirmed', date: '14 Dec', meaning: 'Vendor has confirmed it' },
+];
+const current: Stage = 'confirmed';
+
+const timeline: { date: string; source: string; text: string; stage: Stage; moved?: string }[] = [
+  { date: '9 Dec', source: 'Researcher post', text: 'A researcher claims a login bypass in Brightline VPN Gateway. No CVE.', stage: 'rumoured', moved: 'Rumoured' },
+  { date: '11 Dec', source: 'Researcher post', text: 'A second researcher reproduces the bypass on their own appliance.', stage: 'corroborated', moved: 'Corroborated' },
+  { date: '11 Dec', source: 'Exploit code repository', text: 'Working exploit code is published.', stage: 'corroborated' },
+  { date: '14 Dec', source: 'Vendor advisory', text: 'Brightline confirms the flaw and publishes an advisory.', stage: 'confirmed', moved: 'Confirmed' },
+];
+
+const samples = [
+  { kind: 'IP', value: '203.0.113.48' },
+  { kind: 'IP', value: '198.51.100.17' },
+  { kind: 'Domain', value: 'vpn-update-check.example' },
+];
+---
+<figure
+  class="rr lp-island"
+  role="img"
+  aria-label="Product view: one emerging risk, a login bypass in Brightline VPN Gateway. Its evidence stage has moved from rumoured on 9 December, when a researcher first posted about it with no CVE, to corroborated on 11 December, when a second researcher reproduced it and exploit code was published, to confirmed on 14 December, when the vendor published an advisory. It shows the appliance is in your inventory, and lists 12 IP addresses seen scanning for the flaw and 3 domains to block or hunt for."
+>
+  <div class="rr-window" aria-hidden="true">
+    <div class="rr-main">
+      <div class="rr-head">
+        <span class="rr-kicker"><span class="rr-dot"></span>Emerging risk · Updated 14 Dec, 10:32</span>
+        <div class="rr-title"><b>Login bypass in Brightline VPN Gateway</b></div>
+        <p class="rr-role">Remote access appliance · First picked up by agents on 9 Dec</p>
+        <div class="rr-chips"><span class="rr-chip">No CVE yet</span><span class="rr-chip">Exploit code public</span></div>
+      </div>
+
+      <div class="rr-ladder">
+        <span class="rr-label">Evidence stage</span>
+        <ol>
+          {ladder.map((s) => (
+            <li class:list={[`rr-step rr-step-${s.stage}`, { 'is-current': s.stage === current }]}>
+              <span class="rr-seg"></span>
+              <span class="rr-step-name">{s.label}{s.stage === current && <em>Current</em>}</span>
+              <span class="rr-step-meta">{s.date} · {s.meaning}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <div class="rr-timeline">
+        <span class="rr-label">Timeline · 4 sources</span>
+        <ol>
+          {timeline.map((t) => (
+            <li class={`rr-ev rr-ev-${t.stage}`}>
+              <span class="rr-ev-date">{t.date}</span>
+              <span class="rr-ev-node"></span>
+              <div class="rr-ev-body">
+                <span class="rr-ev-src">{t.source}</span>
+                <p>{t.text}</p>
+              </div>
+              {t.moved ? <i class={`rr-st rr-st-${t.stage}`}>→ {t.moved}</i> : <span></span>}
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+
+    <aside class="rr-side">
+      <div class="rr-group">
+        <span class="rr-label">Your inventory</span>
+        <div class="rr-inv">
+          <span class="rr-inv-tag">✓ In your inventory</span>
+          <p><b>Brightline VPN Gateway</b>You run the affected product.</p>
+        </div>
+      </div>
+
+      <div class="rr-group">
+        <span class="rr-label">Indicators to block or hunt for</span>
+        <div class="rr-counts">
+          <div><b>12</b><span>IP addresses seen scanning for the flaw</span></div>
+          <div><b>3</b><span>domains</span></div>
+        </div>
+        <ul class="rr-iocs">
+          {samples.map((s) => (
+            <li><span class="rr-ioc-kind">{s.kind}</span><code>{s.value}</code></li>
+          ))}
+        </ul>
+        <p class="rr-note">and 12 more</p>
+      </div>
+    </aside>
+  </div>
+</figure>
+
+<style>
+  /* Sized by its own width (container queries), so the layout follows the
+     space the template gives it rather than the viewport. */
+  .rr {
+    position: relative;
+    margin: 0;
+    font-family: var(--font-sans);
+    max-width: 100%;
+    container-type: inline-size;
+  }
+  .rr-window {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    background: #fff;
+    border: 1px solid var(--color-border);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 30px 80px -20px rgba(12, 26, 34, 0.18), 0 12px 30px -10px rgba(12, 26, 34, 0.08);
+  }
+  .rr-main { padding: clamp(20px, 3vw, 32px); display: flex; flex-direction: column; gap: 26px; min-width: 0; }
+  .rr-side { padding: clamp(20px, 3vw, 32px); background: var(--color-bg-elev); border-left: 1px solid var(--color-border); display: flex; flex-direction: column; gap: 28px; min-width: 0; }
+
+  .rr-kicker { display: flex; align-items: center; gap: 8px; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-text-tertiary); }
+  .rr-dot { width: 8px; height: 8px; border-radius: 50%; background: #b8432f; }
+  .rr-title { margin-top: 10px; }
+  .rr-title b { font-family: var(--font-display); font-size: clamp(1.2rem, 2vw, 1.45rem); font-weight: 600; letter-spacing: -0.015em; line-height: 1.25; color: var(--color-text); }
+  .rr-role { margin: 6px 0 0; font-size: 0.85rem; color: var(--color-text-secondary); }
+  .rr-chips { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
+  .rr-chip {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 6px;
+    border: 1px solid var(--color-border-strong);
+    color: var(--color-text);
+  }
+
+  .rr-label { display: block; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-text-tertiary); margin-bottom: 12px; }
+
+  /* Evidence ladder: three segments, left to right */
+  .rr-ladder ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .rr-step { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .rr-seg { display: block; height: 8px; border-radius: 4px; }
+  .rr-step-rumoured .rr-seg { background: #7b8890; }
+  .rr-step-corroborated .rr-seg { background: #8a5a12; }
+  .rr-step-confirmed .rr-seg { background: #b8432f; }
+  .rr-step:not(.is-current) .rr-seg { opacity: 0.45; }
+  .rr-step-name { display: flex; align-items: center; gap: 8px; margin-top: 4px; font-size: 0.88rem; font-weight: 600; color: var(--color-text-secondary); }
+  .rr-step.is-current .rr-step-name { color: var(--color-text); font-weight: 700; }
+  .rr-step-name em {
+    font-style: normal;
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: #fbe6e3;
+    color: #a63a28;
+  }
+  .rr-step-meta { font-size: 0.74rem; line-height: 1.4; color: var(--color-text-tertiary); }
+
+  /* Timeline */
+  .rr-timeline ol { list-style: none; margin: 0; padding: 0; position: relative; }
+  .rr-ev {
+    position: relative;
+    display: grid;
+    grid-template-columns: 52px 14px minmax(0, 1fr) auto;
+    column-gap: 12px;
+    align-items: start;
+    padding-bottom: 16px;
+  }
+  .rr-ev:last-child { padding-bottom: 0; }
+  /* the rail joining the nodes */
+  .rr-ev::before {
+    content: "";
+    position: absolute;
+    left: calc(52px + 12px + 6px);
+    top: 16px;
+    bottom: -2px;
+    width: 2px;
+    background: var(--color-border);
+  }
+  .rr-ev:last-child::before { display: none; }
+  .rr-ev-date { padding-top: 1px; font-size: 0.78rem; font-weight: 600; color: var(--color-text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .rr-ev-node { position: relative; z-index: 1; width: 14px; height: 14px; margin-top: 2px; border-radius: 50%; background: #fff; border: 3px solid #7b8890; box-sizing: border-box; }
+  .rr-ev-corroborated .rr-ev-node { border-color: #8a5a12; }
+  .rr-ev-confirmed .rr-ev-node { border-color: #b8432f; background: #b8432f; }
+  .rr-ev-src { display: block; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-text-tertiary); }
+  .rr-ev-body p { margin: 3px 0 0; font-size: 0.86rem; line-height: 1.45; color: var(--color-text); }
+
+  .rr-st {
+    font-style: normal;
+    font-weight: 700;
+    font-size: 0.68rem;
+    padding: 3px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+    border: 1px solid transparent;
+  }
+  .rr-st-rumoured { background: #f4f6f7; color: #4b5a63; border: 1px dashed rgba(12, 26, 34, 0.22); }
+  .rr-st-corroborated { background: #fbf1de; color: #8a5a12; }
+  .rr-st-confirmed { background: #fbe6e3; color: #a63a28; }
+
+  /* Side */
+  .rr-inv { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+  .rr-inv-tag { font-size: 0.72rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--color-dark-bg); color: var(--color-accent); }
+  .rr-inv p { margin: 0; font-size: 0.8rem; color: var(--color-text-secondary); }
+  .rr-inv p b { display: block; font-size: 0.92rem; font-weight: 600; color: var(--color-text); margin-bottom: 2px; }
+
+  .rr-counts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .rr-counts div { background: #fff; border: 1px solid var(--color-border); border-radius: 10px; padding: 10px 12px; }
+  .rr-counts b { display: block; font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; color: var(--color-text); font-variant-numeric: tabular-nums; }
+  .rr-counts span { display: block; margin-top: 2px; font-size: 0.74rem; line-height: 1.35; color: var(--color-text-secondary); }
+  .rr-iocs { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; }
+  .rr-iocs li { display: flex; align-items: center; gap: 10px; min-width: 0; background: #fff; border: 1px solid var(--color-border); border-radius: 8px; padding: 7px 10px; }
+  .rr-ioc-kind { width: 54px; flex-shrink: 0; font-size: 0.64rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-text-tertiary); }
+  .rr-iocs code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.78rem; color: var(--color-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rr-note { margin: 10px 0 0; font-size: 0.74rem; color: var(--color-text-tertiary); }
+
+  /* Stacked: the record on top, inventory and indicators below */
+  @container (max-width: 860px) {
+    .rr-window { grid-template-columns: 1fr; }
+    .rr-side { border-left: 0; border-top: 1px solid var(--color-border); }
+  }
+  @container (min-width: 561px) and (max-width: 860px) {
+    .rr-side { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 32px; }
+  }
+  @container (max-width: 520px) {
+    .rr-step-meta { display: none; }
+    .rr-step-name { font-size: 0.8rem; flex-wrap: wrap; gap: 4px 6px; }
+    .rr-ev { grid-template-columns: 14px minmax(0, 1fr) auto; grid-template-areas: "node date stage" ". body body"; column-gap: 10px; row-gap: 4px; padding-bottom: 18px; }
+    .rr-ev::before { left: 6px; }
+    .rr-ev-date { grid-area: date; align-self: center; }
+    .rr-ev-node { grid-area: node; align-self: center; margin-top: 0; }
+    .rr-ev-body { grid-area: body; }
+    .rr-ev > :last-child { grid-area: stage; }
+  }
+</style>

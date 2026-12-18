@@ -1,0 +1,594 @@
+---
+// Homepage hero visual (Dec 2026 interim refresh): five small fragments of
+// the product, loosely joined, reading from first signal to outcome. Not a
+// screen: each card is one recognisable piece of a different part of Recon,
+// with the same made-up data as the product-page visuals, so a visitor who
+// clicks through meets the same records again.
+//
+//   Signals   1 Emerging risk   (aer/RiskRecord: login bypass, no CVE yet,
+//                                Rumoured -> Corroborated on 11 Dec, 3 sources)
+//             2 Vulnerability    (er/RiskRatingCard: CVE-2026-910442, 6.5
+//                                Medium beside Risk Rating Significant)
+//             3 Supplier alert   (sbm/BreachAlert: Northwind Logistics, P1,
+//                                ransomware claim on a leak site)
+//   Alert     4 Smart Alert      (er/BacklogTriage: sent to the vulnerability
+//                                team, Teams and a ServiceNow ticket)
+//   Outcome   5 Device check     (er/BacklogTriage: Microsoft Defender finds
+//                                14 devices, fix confirmed on all 14)
+//
+// Layout follows the component's own width (container queries):
+//   >= 940px  signals stacked on the left, converging into the alert, then
+//             the outcome on the right
+//   680-939   signals on the left, alert top right, outcome under it
+//   < 680     one column: emerging risk, vulnerability, a slim alert line,
+//             outcome (supplier card and full alert card are left out)
+//
+// Card positions and the connecting lines come from one table below, so the
+// lines always meet the ports drawn on the card edges. x and w are percent of
+// the stage width; y and port offsets are px. The SVG uses a viewBox of
+// 100 x stage height with preserveAspectRatio="none", so x is percent and y
+// is px, matching the cards.
+
+type Pos = { x: number; w: number; y: number; pr?: number; pl?: number };
+type Layout = {
+  H: number;
+  A: Pos; B: Pos; C: Pos; D: Pos; E: Pos;
+  M: { x: number; y: number };
+  labels: { signals: { x: number; y: number }; alert: { x: number; y: number }; outcome: { x: number; y: number } };
+};
+
+// Wide: signals left, merge, alert, outcome
+const wide: Layout = {
+  H: 442,
+  A: { x: 0, w: 33, y: 24, pr: 60 },
+  B: { x: 5, w: 29, y: 150, pr: 80 },
+  C: { x: 1.5, w: 28, y: 330, pr: 54 },
+  M: { x: 40.5, y: 230 },
+  D: { x: 42.5, w: 23, y: 168, pl: 62, pr: 62 },
+  E: { x: 69, w: 31, y: 116, pl: 114 },
+  labels: { signals: { x: 0, y: 0 }, alert: { x: 42.5, y: 142 }, outcome: { x: 69, y: 90 } },
+};
+
+// Medium: signals left, alert top right, outcome below it
+const mid: Layout = {
+  H: 444,
+  A: { x: 0, w: 46, y: 24, pr: 62 },
+  B: { x: 3, w: 44, y: 150, pr: 80 },
+  C: { x: 1, w: 43, y: 330, pr: 54 },
+  M: { x: 52.5, y: 88 },
+  D: { x: 55, w: 45, y: 26, pl: 62 },
+  E: { x: 53, w: 47, y: 210, pl: 0 },
+  labels: { signals: { x: 0, y: 0 }, alert: { x: 55, y: 0 }, outcome: { x: 53, y: 184 } },
+};
+
+const right = (p: Pos) => p.x + p.w;
+const curve = (x1: number, y1: number, x2: number, y2: number) => {
+  const mx = (x1 + x2) / 2;
+  return `M${x1} ${y1} C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}`;
+};
+// A signal line into the merge point: runs out level first and bends late,
+// so it clears the corners of the cards stacked under and over it.
+const lateCurve = (x1: number, y1: number, x2: number, y2: number) => {
+  const dx = x2 - x1;
+  return `M${x1} ${y1} C${x1 + 0.9 * dx} ${y1} ${x1 + 0.55 * dx} ${y2} ${x2} ${y2}`;
+};
+
+const widePaths = {
+  signals: [
+    lateCurve(right(wide.A), wide.A.y + wide.A.pr!, wide.M.x, wide.M.y),
+    lateCurve(right(wide.B), wide.B.y + wide.B.pr!, wide.M.x, wide.M.y),
+    lateCurve(right(wide.C), wide.C.y + wide.C.pr!, wide.M.x, wide.M.y),
+  ],
+  toAlert: `M${wide.M.x} ${wide.M.y} L${wide.D.x} ${wide.D.y + wide.D.pl!}`,
+  toOutcome: curve(right(wide.D), wide.D.y + wide.D.pr!, wide.E.x, wide.E.y + wide.E.pl!),
+};
+
+// The alert-to-outcome line runs down the middle of the alert card, behind it,
+// and ends just inside the outcome card's top edge, so it does not depend on
+// how tall the alert card renders.
+const midDown = mid.D.x + mid.D.w / 2;
+const midPaths = {
+  signals: [
+    lateCurve(right(mid.A), mid.A.y + mid.A.pr!, mid.M.x, mid.M.y),
+    lateCurve(right(mid.B), mid.B.y + mid.B.pr!, mid.M.x, mid.M.y),
+    lateCurve(right(mid.C), mid.C.y + mid.C.pr!, mid.M.x, mid.M.y),
+  ],
+  toAlert: `M${mid.M.x} ${mid.M.y} L${mid.D.x} ${mid.D.y + mid.D.pl!}`,
+  toOutcome: `M${midDown} ${mid.D.y + 60} L${midDown} ${mid.E.y + 2}`,
+};
+
+const vars = (k: 'A' | 'B' | 'C' | 'D' | 'E') => {
+  const w = wide[k];
+  const m = mid[k];
+  return [
+    `--wx:${w.x}%`, `--ww:${w.w}%`, `--wy:${w.y}px`, `--wpr:${w.pr ?? 0}px`, `--wpl:${w.pl ?? 0}px`,
+    `--mx:${m.x}%`, `--mw:${m.w}%`, `--my:${m.y}px`, `--mpr:${m.pr ?? 0}px`, `--mpl:${m.pl ?? 0}px`,
+    // where the medium layout's down line meets the outcome card's top edge
+    `--mpt:${(((midDown - m.x) / m.w) * 100).toFixed(2)}%`,
+  ].join(';');
+};
+const labelVars = (k: 'signals' | 'alert' | 'outcome') =>
+  `--wx:${wide.labels[k].x}%;--wy:${wide.labels[k].y}px;--mx:${mid.labels[k].x}%;--my:${mid.labels[k].y}px`;
+const stageVars = `--wH:${wide.H}px;--mH:${mid.H}px;--wnx:${wide.M.x}%;--wny:${wide.M.y}px;--mnx:${mid.M.x}%;--mny:${mid.M.y}px`;
+---
+<figure
+  class="hs"
+  role="img"
+  aria-label="Three kinds of signal, an emerging login bypass in Brightline VPN Gateway with no CVE yet, the same product's vulnerability rated Significant against a Medium severity score, and a ransomware claim against the supplier Northwind Logistics, feed one Smart Alert sent to Microsoft Teams and ServiceNow. Microsoft Defender finds 14 devices affected, and after the ticket is resolved the fix is confirmed on all 14."
+>
+  <div class="hs-stage" style={stageVars} aria-hidden="true">
+    <svg class="hs-wires hs-wires-wide" viewBox={`0 0 100 ${wide.H}`} preserveAspectRatio="none">
+      {widePaths.signals.map((d) => <path d={d} />)}
+      <path d={widePaths.toAlert} />
+      <path class="is-final-glow" d={widePaths.toOutcome} />
+      <path class="is-final" d={widePaths.toOutcome} />
+    </svg>
+    <svg class="hs-wires hs-wires-mid" viewBox={`0 0 100 ${mid.H}`} preserveAspectRatio="none">
+      {midPaths.signals.map((d) => <path d={d} />)}
+      <path d={midPaths.toAlert} />
+      <path class="is-final-glow" d={midPaths.toOutcome} />
+      <path class="is-final" d={midPaths.toOutcome} />
+    </svg>
+    <span class="hs-node"></span>
+
+    <span class="hs-area" style={labelVars('signals')}>Signals</span>
+    <span class="hs-area hs-area-alert" style={labelVars('alert')}>Alert</span>
+    <span class="hs-area hs-area-outcome" style={labelVars('outcome')}>Outcome</span>
+
+    <!-- 1 Emerging risk -->
+    <div class="hs-card hs-a lp-island" style={vars('A')}>
+      <span class="hs-port hs-port-r"></span>
+      <div class="hs-kick"><span class="hs-dot is-amber"></span>Emerging risk<span class="hs-chip">No CVE yet</span></div>
+      <p class="hs-title">Login bypass in Brightline VPN Gateway</p>
+      <div class="hs-move">
+        <i class="hs-st is-rumoured"><span class="hs-bars"><s></s><s></s><s></s></span>Rumoured</i>
+        <span class="hs-arrow">→</span>
+        <i class="hs-st is-corroborated"><span class="hs-bars"><s></s><s></s><s></s></span>Corroborated</i>
+      </div>
+      <p class="hs-meta">3 independent sources</p>
+    </div>
+
+    <!-- 2 Vulnerability -->
+    <div class="hs-card hs-b lp-island" style={vars('B')}>
+      <span class="hs-port hs-port-r"></span>
+      <div class="hs-kick"><span class="hs-dot is-red"></span>Vulnerability<span class="hs-kick-meta">CVE-2026-910442</span></div>
+      <p class="hs-title">Brightline VPN Gateway</p>
+      <div class="hs-scores">
+        <div class="hs-score is-sev">
+          <span class="hs-score-label">Severity score</span>
+          <span class="hs-val"><b>6.5</b> Medium</span>
+          <span class="hs-meter" style="--n:4"><i class="on"></i><i class="on"></i><i></i><i></i></span>
+        </div>
+        <div class="hs-score is-risk">
+          <span class="hs-score-label">Cytidel Risk Rating</span>
+          <span class="hs-val"><b>Significant</b></span>
+          <span class="hs-meter" style="--n:5"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span>
+        </div>
+      </div>
+      <div class="hs-tags"><i class="hs-tag is-bad">Exploited in the wild</i><i class="hs-tag is-kev">CISA KEV</i></div>
+    </div>
+
+    <!-- 3 Supplier alert (the one dark card: elevated surface, light edge) -->
+    <div class="hs-card hs-c" style={vars('C')}>
+      <span class="hs-port hs-port-r"></span>
+      <div class="hs-kick"><span class="hs-dot is-coral"></span>Supplier alert<span class="hs-kick-meta">2 min ago</span></div>
+      <div class="hs-title-row"><p class="hs-title">Northwind Logistics</p><i class="hs-pri">P1 Critical</i></div>
+      <div class="hs-claim"><i class="hs-class">Ransomware</i><span>Claim on a leak site</span></div>
+    </div>
+
+    <!-- 4 Smart Alert -->
+    <div class="hs-card hs-d lp-island" style={vars('D')}>
+      <span class="hs-port hs-port-l"></span>
+      <span class="hs-port hs-port-r"></span>
+      <div class="hs-kick"><span class="hs-dot is-green"></span>Smart Alert<span class="hs-kick-meta">10:32</span></div>
+      <p class="hs-title is-sm">Sent to the vulnerability team</p>
+      <ul class="hs-channels">
+        <li><span class="hs-ch">Teams</span><span class="hs-ok">✓ Posted</span></li>
+        <li><span class="hs-ch">ServiceNow</span><span class="hs-ok">✓ Ticket opened</span></li>
+      </ul>
+    </div>
+
+    <!-- 4, phone only: the alert as one slim line between rating and outcome -->
+    <div class="hs-alert-line">
+      <span class="hs-dot is-green"></span>
+      <span><b>Smart Alert</b> sent</span>
+      <span class="hs-ch">Teams</span>
+      <span class="hs-ch">ServiceNow</span>
+    </div>
+
+    <!-- 5 Outcome -->
+    <div class="hs-card hs-e lp-island" style={vars('E')}>
+      <span class="hs-port hs-port-l is-final"></span>
+      <span class="hs-port hs-port-t is-final"></span>
+      <div class="hs-kick"><span class="hs-src">Microsoft Defender</span><span class="hs-kick-meta">Brightline VPN Gateway</span></div>
+      <div class="hs-big"><b>14</b><span>devices affected</span></div>
+      <span class="hs-pips">{Array.from({ length: 14 }, () => <i></i>)}</span>
+      <div class="hs-step"><span class="hs-ch">ServiceNow</span><span>Ticket resolved</span></div>
+      <div class="hs-done">
+        <span class="hs-check">✓</span>
+        <span class="hs-done-text"><b>Fix confirmed</b><span>Checked again: all 14 devices fixed</span></span>
+      </div>
+    </div>
+  </div>
+</figure>
+
+<style>
+  .hs {
+    position: relative;
+    margin: 0;
+    font-family: var(--font-sans);
+    max-width: 100%;
+    container: hs / inline-size;
+  }
+
+  /* ---- Phone first: one column ---------------------------------------- */
+  .hs-stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    max-width: 480px; /* one column stays a column of chunks, not banners */
+  }
+  .hs-wires,
+  .hs-node,
+  .hs-area,
+  .hs-port,
+  .hs-c,
+  .hs-d { display: none; }
+
+  .hs-card {
+    position: relative;
+    z-index: 1;
+    box-sizing: border-box;
+    min-width: 0;
+    border-radius: 14px;
+    padding: 13px 15px 14px;
+    background: #fff;
+    border: 1px solid rgba(12, 26, 34, 0.10);
+    box-shadow: 0 28px 60px -22px rgba(0, 0, 0, 0.6), 0 10px 24px -12px rgba(0, 0, 0, 0.35);
+    color: var(--color-text);
+  }
+  /* Phone: a short green rail joins each piece to the one above it */
+  .hs-b, .hs-alert-line, .hs-e { margin-top: 24px; }
+  .hs-b::before, .hs-alert-line::before, .hs-e::before {
+    content: "";
+    position: absolute;
+    left: 28px;
+    top: -25px;
+    width: 1.5px;
+    height: 24px;
+    background: rgba(128, 252, 19, 0.5);
+  }
+  /* the alert line above already names ServiceNow */
+  .hs-step { display: none; }
+  .hs-e::before { background: var(--color-accent); }
+
+  /* Kicker row: the area name, as the product labels its own panels */
+  .hs-kick {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 20px;
+    font-size: 0.64rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    line-height: 1.2;
+    color: var(--color-text-tertiary);
+    white-space: nowrap;
+  }
+  .hs-kick-meta {
+    margin-left: auto;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-tertiary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+  .hs-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; }
+  .hs-dot.is-amber { background: #8a5a12; }
+  .hs-dot.is-red { background: #b8432f; }
+  .hs-dot.is-coral { background: #e7735f; box-shadow: 0 0 0 3px rgba(231, 115, 95, 0.22); }
+  .hs-dot.is-green { background: var(--color-accent); box-shadow: 0 0 0 3px rgba(128, 252, 19, 0.25); }
+  .hs-chip {
+    margin-left: auto;
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    padding: 2px 7px;
+    border-radius: 6px;
+    border: 1px solid var(--color-border-strong);
+    color: var(--color-text);
+  }
+
+  .hs-title {
+    margin: 8px 0 0;
+    font-family: var(--font-display);
+    font-size: 0.92rem;
+    font-weight: 600;
+    letter-spacing: -0.012em;
+    line-height: 1.3;
+    color: var(--color-text);
+    text-wrap: balance;
+  }
+  .hs-title.is-sm { font-size: 0.88rem; }
+  .hs-meta { margin: 8px 0 0; font-size: 0.74rem; color: var(--color-text-secondary); }
+
+  /* 1 Evidence stage pills (as on the Advanced Emerging Risks page) */
+  .hs-move { display: flex; align-items: center; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+  .hs-arrow { font-size: 0.85rem; color: var(--color-text-tertiary); }
+  .hs-st {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-style: normal;
+    font-weight: 700;
+    font-size: 0.68rem;
+    padding: 3px 8px 3px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+    border: 1px solid transparent;
+  }
+  .hs-bars { display: inline-flex; gap: 2px; }
+  .hs-bars s { display: block; width: 7px; height: 5px; border-radius: 1.5px; background: rgba(12, 26, 34, 0.13); }
+  .hs-st.is-rumoured { background: #f4f6f7; color: #4b5a63; border: 1px dashed rgba(12, 26, 34, 0.22); opacity: 0.8; }
+  .hs-st.is-rumoured .hs-bars s:nth-child(1) { background: #7b8890; }
+  .hs-st.is-corroborated { background: #fbf1de; color: #8a5a12; }
+  .hs-st.is-corroborated .hs-bars s:nth-child(-n + 2) { background: #8a5a12; }
+
+  /* 2 Severity beside Risk Rating (as on the Emerging Risks page) */
+  .hs-scores { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 8px; margin-top: 10px; }
+  .hs-score { display: flex; flex-direction: column; gap: 4px; padding: 8px 10px 9px; border-radius: 9px; min-width: 0; }
+  .hs-score.is-sev { background: #f4f6f7; }
+  .hs-score.is-risk { background: #fdf1ef; box-shadow: inset 0 0 0 1px rgba(184, 67, 47, 0.22); }
+  .hs-score-label { font-size: 0.66rem; font-weight: 600; color: var(--color-text-tertiary); white-space: nowrap; }
+  .hs-score.is-risk .hs-score-label { color: #a63a28; }
+  .hs-val { display: flex; align-items: baseline; gap: 5px; font-size: 0.8rem; font-weight: 500; color: var(--color-text-secondary); line-height: 1.1; white-space: nowrap; }
+  .hs-val b { font-family: var(--font-display); font-size: 1.12rem; font-weight: 700; letter-spacing: -0.02em; color: var(--color-text-secondary); }
+  .hs-score.is-risk .hs-val b { color: #a63a28; }
+  .hs-meter { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 3px; margin-top: 2px; }
+  .hs-meter i { height: 4px; border-radius: 2px; background: #e6ebed; }
+  .hs-score.is-sev .hs-meter i.on { background: #7b8890; }
+  .hs-score.is-risk .hs-meter i.on { background: #b8432f; }
+
+  .hs-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 9px; }
+  .hs-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-style: normal;
+    font-size: 0.68rem;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #f4f6f7;
+    color: var(--color-text);
+    white-space: nowrap;
+  }
+  .hs-tag.is-bad::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #b8432f; }
+  .hs-tag.is-kev { background: #fff; color: var(--color-text-secondary); box-shadow: inset 0 0 0 1px var(--color-border-strong); }
+
+  /* 3 Supplier alert: the dark card. Lifted off the navy band with a lighter
+     surface, a visible light edge and a deeper shadow. */
+  .hs-c {
+    background: var(--color-dark-surface);
+    border: 1px solid rgba(255, 255, 255, 0.26);
+    box-shadow:
+      0 28px 60px -18px rgba(0, 0, 0, 0.8),
+      0 0 0 4px rgba(10, 26, 35, 0.55),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    color: var(--color-dark-text);
+  }
+  .hs-c .hs-kick { color: #e7735f; }
+  .hs-c .hs-kick-meta { color: var(--color-dark-text-secondary); }
+  .hs-title-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; min-width: 0; }
+  .hs-title-row .hs-title { margin: 0; color: var(--color-dark-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hs-pri { flex: none; font-style: normal; font-weight: 700; font-size: 0.66rem; padding: 2px 8px; border-radius: 999px; background: #fbe6e3; color: #a63a28; }
+  .hs-claim { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 0.76rem; color: var(--color-dark-text-secondary); white-space: nowrap; }
+  .hs-class { flex: none; font-style: normal; font-weight: 700; font-size: 0.68rem; padding: 3px 9px; border-radius: 999px; background: rgba(231, 115, 95, 0.16); color: #f3a596; box-shadow: inset 0 0 0 1px rgba(231, 115, 95, 0.45); }
+
+  /* 4 Smart Alert */
+  .hs-channels { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+  .hs-channels li { display: flex; align-items: center; gap: 8px; font-size: 0.74rem; white-space: nowrap; }
+  .hs-ch {
+    flex: none;
+    font-size: 0.64rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 5px;
+    background: #fff;
+    border: 1px solid var(--color-border-strong);
+    color: var(--color-text);
+    white-space: nowrap;
+  }
+  .hs-ok { font-weight: 600; color: var(--color-accent-deep); }
+
+  /* 4, phone: slim line on navy */
+  .hs-alert-line {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-self: flex-start;
+    margin-left: 12px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: var(--color-dark-surface);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    font-size: 0.78rem;
+    color: var(--color-dark-text-secondary);
+  }
+  .hs-alert-line::before { left: 15px; }
+  .hs-alert-line b { color: var(--color-dark-text); font-weight: 600; }
+  .hs-alert-line .hs-ch { background: transparent; color: var(--color-dark-text); border-color: rgba(255, 255, 255, 0.3); }
+
+  /* 5 Outcome: the destination */
+  .hs-e {
+    border-color: rgba(128, 252, 19, 0.55);
+    box-shadow:
+      0 0 0 1px rgba(128, 252, 19, 0.35),
+      0 0 60px rgba(128, 252, 19, 0.20),
+      0 28px 60px -22px rgba(0, 0, 0, 0.6);
+  }
+  .hs-src {
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: none;
+    padding: 2px 7px;
+    border-radius: 5px;
+    border: 1px solid var(--color-border-strong);
+    color: var(--color-text);
+  }
+  .hs-big { display: flex; align-items: baseline; gap: 8px; margin-top: 10px; }
+  .hs-big b { font-family: var(--font-display); font-size: 1.9rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1; color: var(--color-text); font-variant-numeric: tabular-nums; }
+  .hs-big span { font-size: 0.86rem; font-weight: 600; color: var(--color-text); }
+  .hs-pips { display: flex; gap: 4px; margin-top: 10px; }
+  .hs-pips i { flex: 1 1 0; max-width: 14px; aspect-ratio: 1; border-radius: 3px; background: #fbe6e3; box-shadow: inset 0 0 0 1.5px rgba(184, 67, 47, 0.55); }
+  @container hs (min-width: 680px) { .hs-step { display: flex; } }
+  .hs-step {
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    padding-top: 11px;
+    border-top: 1px solid var(--color-border);
+    font-size: 0.76rem;
+    color: var(--color-text-secondary);
+  }
+  .hs-done {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--color-accent-tile);
+    border: 1px solid rgba(53, 122, 18, 0.3);
+  }
+  .hs-check {
+    flex: none;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-accent);
+    color: #0b2000;
+    font-size: 0.82rem;
+    font-weight: 800;
+  }
+  .hs-done-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+  .hs-done-text b { font-size: 0.86rem; font-weight: 700; color: var(--color-accent-deep); }
+  .hs-done-text span { font-size: 0.74rem; color: var(--color-text); }
+
+  /* ---- Lines, ports and labels (shared by the two wider layouts) ------- */
+  .hs-wires {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .hs-wires path {
+    fill: none;
+    stroke: rgba(128, 252, 19, 0.42);
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+  }
+  .hs-wires path.is-final { stroke: var(--color-accent); stroke-width: 2; }
+  .hs-wires path.is-final-glow { stroke: rgba(128, 252, 19, 0.22); stroke-width: 8; }
+
+  .hs-port {
+    position: absolute;
+    z-index: 3;
+    width: 9px;
+    height: 9px;
+    box-sizing: border-box;
+    border-radius: 50%;
+    background: var(--color-navy);
+    border: 1.5px solid rgba(128, 252, 19, 0.85);
+  }
+  .hs-port.is-final { background: var(--color-accent); border-color: var(--color-accent); box-shadow: 0 0 0 4px rgba(128, 252, 19, 0.22); }
+  .hs-port-r { right: -5px; }
+  .hs-port-l { left: -5px; }
+
+  .hs-node {
+    position: absolute;
+    z-index: 2;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--color-accent);
+    box-shadow: 0 0 0 5px rgba(128, 252, 19, 0.18), 0 0 18px rgba(128, 252, 19, 0.5);
+    transform: translate(-50%, -50%);
+  }
+
+  .hs-area {
+    position: absolute;
+    z-index: 1;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    line-height: 16px;
+    color: var(--color-dark-text-secondary);
+    white-space: nowrap;
+  }
+  .hs-area::after { content: ""; width: 28px; height: 1.5px; background: currentColor; opacity: 0.6; }
+  .hs-area-outcome { color: var(--color-accent); }
+
+  /* ---- Medium: 680-939px ------------------------------------------------ */
+  @container hs (min-width: 680px) {
+    .hs-stage { display: block; height: var(--mH); max-width: none; }
+    .hs-wires-mid, .hs-node, .hs-port, .hs-c, .hs-d { display: block; }
+    .hs-area { display: flex; left: var(--mx); top: var(--my); }
+    .hs-alert-line { display: none; }
+    .hs-card { position: absolute; left: var(--mx); top: var(--my); width: var(--mw); margin: 0; }
+    .hs-card::before { content: none !important; }
+    .hs-port-r { top: calc(var(--mpr) - 5.5px); }
+    .hs-port-l { top: calc(var(--mpl) - 5.5px); }
+    .hs-node { left: var(--mnx); top: var(--mny); }
+    .hs-a { z-index: 1; }
+    .hs-b { z-index: 2; }
+    .hs-c { z-index: 3; }
+    .hs-d { z-index: 2; }
+    .hs-e { z-index: 3; }
+    /* outcome is entered from the top in this layout */
+    .hs-e .hs-port-l, .hs-d .hs-port-r { display: none; }
+    .hs-port-t { top: -5.5px; left: var(--mpt); margin-left: -4.5px; }
+  }
+
+  /* ---- Wide: 940px and up ----------------------------------------------- */
+  @container hs (min-width: 940px) {
+    .hs-stage { height: var(--wH); }
+    .hs-wires-mid { display: none; }
+    .hs-wires-wide { display: block; }
+    .hs-area { left: var(--wx); top: var(--wy); }
+    .hs-card { left: var(--wx); top: var(--wy); width: var(--ww); }
+    .hs-port-r { top: calc(var(--wpr) - 5.5px); }
+    .hs-port-l { top: calc(var(--wpl) - 5.5px); }
+    .hs-e .hs-port-l, .hs-d .hs-port-r { display: block; }
+    .hs-port-t { display: none; }
+    .hs-node { left: var(--wnx); top: var(--wny); }
+  }
+
+  /* A slow breath on the point where the signals meet */
+  @media (prefers-reduced-motion: no-preference) {
+    .hs-node { animation: hs-breathe 3.2s ease-in-out infinite; }
+    @keyframes hs-breathe {
+      0%, 100% { box-shadow: 0 0 0 4px rgba(128, 252, 19, 0.16), 0 0 14px rgba(128, 252, 19, 0.4); }
+      50% { box-shadow: 0 0 0 9px rgba(128, 252, 19, 0.06), 0 0 24px rgba(128, 252, 19, 0.6); }
+    }
+  }
+</style>
